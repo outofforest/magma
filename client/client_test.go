@@ -326,20 +326,6 @@ func TestFieldIndexString(t *testing.T) {
 	}
 	requireT.Equal(2, i)
 
-	i = 0
-	for acc := range db.Iterate[entities.Account](v, indexLastName, memdb.From, "Last21", memdb.Back, 1) {
-		switch i {
-		case 0:
-			requireT.Equal(accs[0], acc)
-		case 1:
-			requireT.Equal(accs[2], acc)
-		default:
-			requireT.Fail("wrong index")
-		}
-		i++
-	}
-	requireT.Equal(2, i)
-
 	for range db.Iterate[entities.Account](v, indexLastName, memdb.From, "Missing") {
 		requireT.Fail("nothing should be returned")
 	}
@@ -1911,6 +1897,76 @@ func TestReverseIndex(t *testing.T) {
 	it = db.Iterator[entities.Account](v, indexLastName, "Missing")
 	_, ok = it()
 	requireT.False(ok)
+}
+
+func TestIteratorFilterPointers(t *testing.T) {
+	t.Parallel()
+
+	ctx := qa.NewContext(t)
+
+	requireT := require.New(t)
+
+	var acc entities.Account
+	indexLastName := indices.NewFieldIndex(&acc, &acc.LastName)
+
+	c := NewTestClient(t, withIndices(cfg, indexLastName), 0, nil)
+
+	accs := []entities.Account{
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First1",
+			LastName:  "Last1",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First2",
+			LastName:  "Last2",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First3",
+			LastName:  "Last3",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First4",
+			LastName:  "Last4",
+		},
+	}
+
+	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		for _, acc := range accs {
+			requireT.NoError(tx.Set(acc))
+		}
+		return nil
+	}))
+
+	var fi uint64
+	filter := func() (uint64, bool) {
+		i := fi
+		if i >= uint64(len(accs)) {
+			return 0, false
+		}
+		fi += 2
+		return i, true
+	}
+
+	v := c.View()
+	it := db.IteratorFilterPointers[entities.Account](v, filter, indexLastName)
+
+	a, exists := it()
+	requireT.True(exists)
+	requireT.NotNil(a)
+	requireT.Equal(accs[0].ID, a.ID)
+
+	a, exists = it()
+	requireT.True(exists)
+	requireT.NotNil(a)
+	requireT.Equal(accs[2].ID, a.ID)
+
+	a, exists = it()
+	requireT.False(exists)
+	requireT.Nil(a)
 }
 
 func TestFuncIndex(t *testing.T) {

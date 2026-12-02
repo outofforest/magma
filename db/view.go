@@ -7,6 +7,7 @@ import (
 
 	"github.com/pkg/errors"
 
+	"github.com/outofforest/iradix"
 	"github.com/outofforest/magma/internal"
 	"github.com/outofforest/memdb"
 	"github.com/outofforest/memdb/indices"
@@ -104,6 +105,35 @@ func IteratorPointers[T any](v *View, index indices.Index[T], args ...any) func(
 	return iteratorPointers[T](v, index.ID(), args...)
 }
 
+// IteratorFilterPointers returns iterator iterating over index, but only over items which are returned by the
+// filtering function.
+func IteratorFilterPointers[T any](
+	v *View,
+	filter func() (uint64, bool),
+	index indices.Index[T],
+	args ...any,
+) func() (*T, bool) {
+	it := createIterator[T](v, index.ID(), args)
+	var nextIndex uint64
+	return func() (*T, bool) {
+		i, ok := filter()
+		if !ok {
+			return nil, false
+		}
+		if i > nextIndex {
+			it.Forward(i - nextIndex)
+		}
+
+		pointer := it.Next()
+		if pointer == defaultPointer {
+			return nil, false
+		}
+
+		nextIndex = i + 1
+		return (*T)(pointer), true
+	}
+}
+
 var defaultPointer unsafe.Pointer
 
 func first[T any](v *View, index uint64, args ...any) (*T, bool) {
@@ -173,7 +203,7 @@ func iteratorPointers[T any](v *View, index uint64, args ...any) func() (*T, boo
 	}
 }
 
-func createIterator[T any](v *View, index uint64, args []any) memdb.ResultIterator {
+func createIterator[T any](v *View, index uint64, args []any) *iradix.Iterator[unsafe.Pointer] {
 	t := reflect.TypeFor[T]()
 	typeDef, exists := v.byType[t]
 	if !exists {
