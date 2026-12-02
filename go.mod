@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/cespare/xxhash v1.1.0
+	github.com/outofforest/iradix v1.11.0
 	github.com/outofforest/logger v0.7.1
 	github.com/outofforest/memdb v1.22.0
 	github.com/outofforest/parallel v0.2.4
@@ -21,7 +22,6 @@ require (
 
 require (
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
-	github.com/outofforest/iradix v1.11.0 // indirect
 	github.com/outofforest/mass v0.2.2 // indirect
 	github.com/outofforest/run v0.9.0 // indirect
 	github.com/outofforest/spin v0.3.2 // indirect
