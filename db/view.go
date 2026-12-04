@@ -7,6 +7,7 @@ import (
 
 	"github.com/pkg/errors"
 
+	"github.com/outofforest/eclipse"
 	"github.com/outofforest/iradix"
 	"github.com/outofforest/magma/internal"
 	"github.com/outofforest/memdb"
@@ -109,19 +110,19 @@ func IteratorPointers[T any](v *View, index indices.Index[T], args ...any) func(
 // filtering function.
 func IteratorFilterPointers[T any](
 	v *View,
-	filter func() (uint64, bool),
+	filterFactory eclipse.IteratorFactoryFunc,
 	index indices.Index[T],
 	args ...any,
 ) func() (*T, bool) {
 	it := createIterator[T](v, index.ID(), args)
-	var nextIndex uint64
+	itf := filterFactory(it.Position())
 	return func() (*T, bool) {
-		i, ok := filter()
+		i, ok := itf()
 		if !ok {
 			return nil, false
 		}
-		if i > nextIndex {
-			it.Forward(i - nextIndex)
+		if i > it.Position() {
+			it.Forward(i - it.Position())
 		}
 
 		pointer := it.Next()
@@ -129,7 +130,6 @@ func IteratorFilterPointers[T any](
 			return nil, false
 		}
 
-		nextIndex = i + 1
 		return (*T)(pointer), true
 	}
 }
