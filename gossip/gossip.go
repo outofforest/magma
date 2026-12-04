@@ -766,22 +766,32 @@ func (g *Gossip) c2pHandler(ctx context.Context, c *resonance.Connection, maxTxS
 		}
 	}()
 
-	if msgInit.NextIndex > 0 && initReader != nil {
-		ir := initReader
-		initReader = nil
-		initSize = 0
-		if err := ir.Close(); err != nil {
-			return errors.WithStack(err)
+	//nolint:nestif
+	if msgInit.NextIndex > 0 {
+		if msgInit.NextIndex < versionOffset {
+			return errors.Errorf("requested next index is below init: %d, %d", msgInit.NextIndex, versionOffset)
 		}
+
+		if initReader != nil {
+			ir := initReader
+			initReader = nil
+			initSize = 0
+			if err := ir.Close(); err != nil {
+				return errors.WithStack(err)
+			}
+		}
+	} else {
+		msgInit.NextIndex = versionOffset
 	}
 
 	if _, err := c.SendProton(&c2p.InitResponse{
-		InitSize: initSize,
+		InitSize:   initSize,
+		FirstIndex: versionOffset,
 	}, g.c2pMarshaller); err != nil {
 		return err
 	}
 
-	it := pState.Repo.Iterator(pState.providerClients, versionOffset+msgInit.NextIndex)
+	it := pState.Repo.Iterator(pState.providerClients, msgInit.NextIndex)
 
 	ch2 := make(chan peerTx2P, 1)
 	var leaderCh <-chan peerTx2P = ch2

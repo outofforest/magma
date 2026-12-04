@@ -1113,3 +1113,113 @@ func TestUpgradeEmptyDatabase(t *testing.T) {
 	requireT.True(exists)
 	requireT.Equal(acc, account)
 }
+
+func TestUpgradeSyncClients(t *testing.T) {
+	t.Parallel()
+
+	requireT := require.New(t)
+	ctx := qa.NewContext(t)
+	group := qa.NewGroup(ctx, t)
+
+	clusterConfig := clusterConfig
+	clusterConfig.Directory = t.TempDir()
+
+	// ======= DesiredVersion 0, Term 1
+
+	clstr := cluster.NewTesting(group, t, clusterConfig)
+	m := entities.NewMarshaller()
+
+	p1 := clstr.NewPeer("P1", types.Partitions{partitionDefault: types.PartitionRoleActive})
+	p2 := clstr.NewPeer("P2", types.Partitions{partitionDefault: types.PartitionRoleActive})
+	p3 := clstr.NewPeer("P3", types.Partitions{partitionDefault: types.PartitionRoleActive})
+	c := clstr.NewClient(p1, "client", partitionDefault, nil)
+
+	clstr.StartPeers(p1, p2, p3)
+	clstr.StartClients(c)
+
+	accountID := memdb.NewID[entities.AccountID]()
+
+	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		requireT.NoError(tx.Set(entities.Account{
+			ID:        accountID,
+			FirstName: "FirstName1",
+			LastName:  "LastName1",
+		}))
+		return nil
+	}))
+
+	group.Exit(nil)
+	requireT.NoError(group.Wait())
+
+	// ======= DesiredVersion 1, Term 2
+
+	clusterConfig.Partitions = slices.Clone(clusterConfig.Partitions)
+	clusterConfig.Partitions[0].Upgrades = []db.Upgrade{
+		{
+			Marshaller: m,
+			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
+				for a := range db.All[entities.Account](view) {
+					a.FirstName += ".1"
+					set(a)
+				}
+				return nil
+			},
+		},
+	}
+
+	group = qa.NewGroup(ctx, t)
+	clstr = cluster.NewTesting(group, t, clusterConfig)
+
+	p1 = clstr.NewPeer("P1", types.Partitions{partitionDefault: types.PartitionRoleActive})
+	p2 = clstr.NewPeer("P2", types.Partitions{partitionDefault: types.PartitionRoleActive})
+	p3 = clstr.NewPeer("P3", types.Partitions{partitionDefault: types.PartitionRoleActive})
+	c1 := clstr.NewClient(p1, "client1", partitionDefault, nil)
+	c2 := clstr.NewClient(p2, "client2", partitionDefault, nil)
+	c3 := clstr.NewClient(p1, "client3", partitionDefault, nil)
+
+	clstr.StartPeers(p1, p2, p3)
+	clstr.StartClients(c1)
+
+	requireT.NoError(c1.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		acc, exists := db.Get[entities.Account](tx.View(), accountID)
+		requireT.True(exists)
+
+		acc.LastName = "LastName4"
+		requireT.NoError(tx.Set(acc))
+		return nil
+	}))
+
+	clstr.StopPeers(p1)
+	clstr.StartClients(c2)
+
+	requireT.NoError(c2.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		acc, exists := db.Get[entities.Account](tx.View(), accountID)
+		requireT.True(exists)
+
+		acc.LastName = "LastName5"
+		requireT.NoError(tx.Set(acc))
+		return nil
+	}))
+
+	clstr.StartPeers(p1)
+	clstr.StartClients(c3)
+
+	v3 := c3.View()
+	acc, exists := db.Get[entities.Account](v3, accountID)
+	requireT.True(exists)
+	requireT.Equal("LastName5", acc.LastName)
+
+	requireT.NoError(c1.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		requireT.NoError(tx.Set(entities.Account{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "F",
+			LastName:  "L",
+		}))
+		return nil
+	}))
+
+	v1 := c1.View()
+	acc, exists = db.Get[entities.Account](v1, accountID)
+	requireT.True(exists)
+	requireT.Equal("LastName5", acc.LastName)
+}
