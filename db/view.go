@@ -116,6 +116,17 @@ func IteratorFilterPointers[T any](
 ) func() (*T, bool) {
 	it := createIterator[T](v, index.ID(), args)
 	itf := filterFactory(it.Position())
+
+	if itf == nil {
+		return func() (*T, bool) {
+			pointer := it.Next()
+			if pointer == defaultPointer {
+				return nil, false
+			}
+			return (*T)(pointer), true
+		}
+	}
+
 	return func() (*T, bool) {
 		i, ok := itf()
 		if !ok {
