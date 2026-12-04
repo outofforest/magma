@@ -189,6 +189,9 @@ func (c *Client) Run(ctx context.Context) error {
 				failure = errors.Errorf("protocol error: %s", initResponse.Error)
 				return failure
 			}
+			if c.nextIndex == 0 {
+				c.nextIndex = initResponse.FirstIndex
+			}
 
 			return parallel.Run(ctx, func(ctx context.Context, spawn parallel.SpawnFn) error {
 				triggerCh := make(chan trigger, 1)

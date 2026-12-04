@@ -314,7 +314,7 @@ func applyPatch1(m *wire.StartLogStream, b []byte) uint64 {
 }
 
 func size2(m *InitResponse) uint64 {
-	var n uint64 = 2
+	var n uint64 = 3
 	{
 		// Error
 
@@ -328,6 +328,11 @@ func size2(m *InitResponse) uint64 {
 		// InitSize
 
 		helpers.UInt64Size(m.InitSize, &n)
+	}
+	{
+		// FirstIndex
+
+		helpers.UInt64Size(m.FirstIndex, &n)
 	}
 	return n
 }
@@ -348,6 +353,11 @@ func marshal2(m *InitResponse, b []byte) uint64 {
 		// InitSize
 
 		helpers.UInt64Marshal(m.InitSize, b, &o)
+	}
+	{
+		// FirstIndex
+
+		helpers.UInt64Marshal(m.FirstIndex, b, &o)
 	}
 
 	return o
@@ -372,6 +382,11 @@ func unmarshal2(m *InitResponse, b []byte) uint64 {
 
 		helpers.UInt64Unmarshal(&m.InitSize, b, &o)
 	}
+	{
+		// FirstIndex
+
+		helpers.UInt64Unmarshal(&m.FirstIndex, b, &o)
+	}
 
 	return o
 }
@@ -389,6 +404,14 @@ func isPatchNeeded2(m, mSrc *InitResponse) bool {
 		// InitSize
 
 		if !reflect.DeepEqual(m.InitSize, mSrc.InitSize) {
+			return true
+		}
+
+	}
+	{
+		// FirstIndex
+
+		if !reflect.DeepEqual(m.FirstIndex, mSrc.FirstIndex) {
 			return true
 		}
 
@@ -424,6 +447,16 @@ func makePatch2(m, mSrc *InitResponse, b []byte) uint64 {
 			helpers.UInt64Marshal(m.InitSize, b, &o)
 		}
 	}
+	{
+		// FirstIndex
+
+		if reflect.DeepEqual(m.FirstIndex, mSrc.FirstIndex) {
+			b[0] &= 0xFB
+		} else {
+			b[0] |= 0x04
+			helpers.UInt64Marshal(m.FirstIndex, b, &o)
+		}
+	}
 
 	return o
 }
@@ -449,6 +482,13 @@ func applyPatch2(m *InitResponse, b []byte) uint64 {
 
 		if b[0]&0x02 != 0 {
 			helpers.UInt64Unmarshal(&m.InitSize, b, &o)
+		}
+	}
+	{
+		// FirstIndex
+
+		if b[0]&0x04 != 0 {
+			helpers.UInt64Unmarshal(&m.FirstIndex, b, &o)
 		}
 	}
 

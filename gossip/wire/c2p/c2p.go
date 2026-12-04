@@ -13,6 +13,7 @@ type InitRequest struct {
 
 // InitResponse is a response to init request.
 type InitResponse struct {
-	Error    string
-	InitSize uint64
+	Error      string
+	InitSize   uint64
+	FirstIndex magmatypes.Index
 }
