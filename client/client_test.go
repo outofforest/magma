@@ -8,6 +8,7 @@ import (
 	"github.com/pkg/errors"
 	"github.com/stretchr/testify/require"
 
+	"github.com/outofforest/eclipse"
 	"github.com/outofforest/magma/db"
 	"github.com/outofforest/magma/integration/entities"
 	"github.com/outofforest/memdb"
@@ -1942,13 +1943,17 @@ func TestIteratorFilterPointers(t *testing.T) {
 	}))
 
 	var fi uint64
-	filter := func() (uint64, bool) {
-		i := fi
-		if i >= uint64(len(accs)) {
-			return 0, false
+	filter := func(offset uint64) eclipse.IteratorFunc {
+		requireT.Zero(offset)
+
+		return func() (uint64, bool) {
+			i := fi
+			if i >= uint64(len(accs)) {
+				return 0, false
+			}
+			fi += 2
+			return i, true
 		}
-		fi += 2
-		return i, true
 	}
 
 	v := c.View()
@@ -1963,6 +1968,80 @@ func TestIteratorFilterPointers(t *testing.T) {
 	requireT.True(exists)
 	requireT.NotNil(a)
 	requireT.Equal(accs[2].ID, a.ID)
+
+	a, exists = it()
+	requireT.False(exists)
+	requireT.Nil(a)
+}
+
+func TestIteratorFilterPointersWithOffset(t *testing.T) {
+	t.Parallel()
+
+	ctx := qa.NewContext(t)
+
+	requireT := require.New(t)
+
+	var acc entities.Account
+	indexLastName := indices.NewFieldIndex(&acc, &acc.LastName)
+
+	c := NewTestClient(t, withIndices(cfg, indexLastName), 0, nil)
+
+	accs := []entities.Account{
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First1",
+			LastName:  "Last1",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First2",
+			LastName:  "Last2",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First3",
+			LastName:  "Last3",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First4",
+			LastName:  "Last4",
+		},
+	}
+
+	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		for _, acc := range accs {
+			requireT.NoError(tx.Set(acc))
+		}
+		return nil
+	}))
+
+	var fi uint64
+	filter := func(offset uint64) eclipse.IteratorFunc {
+		requireT.EqualValues(1, offset)
+		fi = offset
+		return func() (uint64, bool) {
+			i := fi
+			if i >= uint64(len(accs)) {
+				return 0, false
+			}
+			fi += 2
+			return i, true
+		}
+	}
+
+	v := c.View()
+	it := db.IteratorFilterPointers[entities.Account](v, filter, indexLastName, memdb.From, "Last2")
+
+	a, exists := it()
+	requireT.True(exists)
+	requireT.NotNil(a)
+	requireT.Equal(accs[1].ID, a.ID)
+
+	a, exists = it()
+	requireT.True(exists)
+	requireT.NotNil(a)
+	requireT.Equal(accs[3].ID, a.ID)
 
 	a, exists = it()
 	requireT.False(exists)
