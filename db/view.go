@@ -106,6 +106,47 @@ func IteratorPointers[T any](v *View, index indices.Index[T], args ...any) func(
 	return iteratorPointers[T](v, index.ID(), args...)
 }
 
+// IterateFilterPointers iterates over index, but only over items which are returned by the filtering function.
+func IterateFilterPointers[T any](
+	v *View,
+	filterFactory eclipse.IteratorFactoryFunc,
+	index indices.Index[T],
+	args ...any,
+) iter.Seq[*T] {
+	it := createIterator[T](v, index.ID(), args)
+	itf := filterFactory(it.Position())
+
+	if itf == nil {
+		return func(yield func(e *T) bool) {
+			for pointer := it.Next(); pointer != defaultPointer; pointer = it.Next() {
+				if !yield((*T)(pointer)) {
+					return
+				}
+			}
+		}
+	}
+
+	return func(yield func(e *T) bool) {
+		for {
+			i, ok := itf()
+			if !ok {
+				return
+			}
+			if i > it.Position() {
+				it.Forward(i - it.Position())
+			}
+			pointer := it.Next()
+			if pointer == defaultPointer {
+				return
+			}
+
+			if !yield((*T)(pointer)) {
+				return
+			}
+		}
+	}
+}
+
 // IteratorFilterPointers returns iterator iterating over index, but only over items which are returned by the
 // filtering function.
 func IteratorFilterPointers[T any](
