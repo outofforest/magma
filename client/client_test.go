@@ -2123,6 +2123,140 @@ func TestIteratorFilterPointersWithOffset(t *testing.T) {
 	requireT.Nil(a)
 }
 
+func TestIterateFilterPointers(t *testing.T) {
+	t.Parallel()
+
+	ctx := qa.NewContext(t)
+
+	requireT := require.New(t)
+
+	var acc entities.Account
+	indexLastName := indices.NewFieldIndex(&acc, &acc.LastName)
+
+	c := NewTestClient(t, withIndices(cfg, indexLastName), 0, nil)
+
+	accs := []entities.Account{
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First1",
+			LastName:  "Last1",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First2",
+			LastName:  "Last2",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First3",
+			LastName:  "Last3",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First4",
+			LastName:  "Last4",
+		},
+	}
+
+	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		for _, acc := range accs {
+			requireT.NoError(tx.Set(acc))
+		}
+		return nil
+	}))
+
+	var fi uint64
+	filter := func(offset uint64) eclipse.IteratorFunc {
+		requireT.Zero(offset)
+
+		return func() (uint64, bool) {
+			i := fi
+			if i >= uint64(len(accs)) {
+				return 0, false
+			}
+			fi += 2
+			return i, true
+		}
+	}
+
+	v := c.View()
+	iteratedAccs := make([]*entities.Account, 0, len(accs))
+	for a := range db.IterateFilterPointers[entities.Account](v, filter, indexLastName) {
+		iteratedAccs = append(iteratedAccs, a)
+	}
+
+	requireT.Len(iteratedAccs, 2)
+	requireT.Equal(accs[0].ID, iteratedAccs[0].ID)
+	requireT.Equal(accs[2].ID, iteratedAccs[1].ID)
+}
+
+func TestIterateFilterPointersWithOffset(t *testing.T) {
+	t.Parallel()
+
+	ctx := qa.NewContext(t)
+
+	requireT := require.New(t)
+
+	var acc entities.Account
+	indexLastName := indices.NewFieldIndex(&acc, &acc.LastName)
+
+	c := NewTestClient(t, withIndices(cfg, indexLastName), 0, nil)
+
+	accs := []entities.Account{
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First1",
+			LastName:  "Last1",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First2",
+			LastName:  "Last2",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First3",
+			LastName:  "Last3",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First4",
+			LastName:  "Last4",
+		},
+	}
+
+	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		for _, acc := range accs {
+			requireT.NoError(tx.Set(acc))
+		}
+		return nil
+	}))
+
+	var fi uint64
+	filter := func(offset uint64) eclipse.IteratorFunc {
+		requireT.EqualValues(1, offset)
+		fi = offset
+		return func() (uint64, bool) {
+			i := fi
+			if i >= uint64(len(accs)) {
+				return 0, false
+			}
+			fi += 2
+			return i, true
+		}
+	}
+
+	v := c.View()
+	iteratedAccs := make([]*entities.Account, 0, len(accs))
+	for a := range db.IterateFilterPointers[entities.Account](v, filter, indexLastName, memdb.From, "Last2") {
+		iteratedAccs = append(iteratedAccs, a)
+	}
+
+	requireT.Len(iteratedAccs, 2)
+	requireT.Equal(accs[1].ID, iteratedAccs[0].ID)
+	requireT.Equal(accs[3].ID, iteratedAccs[1].ID)
+}
+
 func TestFuncIndex(t *testing.T) {
 	t.Parallel()
 
