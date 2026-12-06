@@ -359,6 +359,81 @@ func TestFieldIndexString(t *testing.T) {
 	requireT.False(ok)
 }
 
+func TestFieldIndexPrefix(t *testing.T) {
+	t.Parallel()
+
+	ctx := qa.NewContext(t)
+
+	requireT := require.New(t)
+
+	var acc entities.Account
+	indexLastName := indices.NewFieldIndex(&acc, indices.Prefixed(&acc.LastName))
+
+	c := NewTestClient(t, withIndices(cfg, indexLastName), 0, nil)
+
+	accs := []entities.Account{
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First2",
+			LastName:  "Last2",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First1",
+			LastName:  "Last1",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First2",
+			LastName:  "Last21",
+		},
+		{
+			ID:        memdb.NewID[entities.AccountID](),
+			FirstName: "First3",
+			LastName:  "Last3",
+		},
+	}
+
+	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
+		for _, acc := range accs {
+			requireT.NoError(tx.Set(acc))
+		}
+		return nil
+	}))
+
+	for i := range accs {
+		accs[i].Revision = 1
+	}
+
+	v := c.View()
+
+	it := db.Iterator[entities.Account](v, indexLastName, "Las")
+	acc, ok := it()
+	requireT.True(ok)
+	requireT.Equal(accs[1], acc)
+	acc, ok = it()
+	requireT.True(ok)
+	requireT.Equal(accs[0], acc)
+	acc, ok = it()
+	requireT.True(ok)
+	requireT.Equal(accs[2], acc)
+	acc, ok = it()
+	requireT.True(ok)
+	requireT.Equal(accs[3], acc)
+	_, ok = it()
+	requireT.False(ok)
+
+	it = db.Iterator[entities.Account](v, indexLastName, "Last2")
+	acc, ok = it()
+	requireT.True(ok)
+	requireT.Equal(accs[0], acc)
+	acc, ok = it()
+	requireT.True(ok)
+	requireT.Equal(accs[2], acc)
+	_, ok = it()
+	requireT.False(ok)
+}
+
 func TestFieldIndexBool(t *testing.T) {
 	t.Parallel()
 
