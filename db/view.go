@@ -106,6 +106,82 @@ func IteratorPointers[T any](v *View, index indices.Index[T], args ...any) func(
 	return iteratorPointers[T](v, index.ID(), args...)
 }
 
+// AllFilterPointers iterates over items which are returned by the filtering function.
+func AllFilterPointers[T any](
+	v *View,
+	filterFactory eclipse.IteratorFactoryFunc,
+) iter.Seq[*T] {
+	it := createIterator[T](v, memdb.IDIndexID, nil)
+	itf := filterFactory(it.Position())
+
+	if itf == nil {
+		return func(yield func(e *T) bool) {
+			for pointer := it.Next(); pointer != defaultPointer; pointer = it.Next() {
+				if !yield((*T)(pointer)) {
+					return
+				}
+			}
+		}
+	}
+
+	return func(yield func(e *T) bool) {
+		for {
+			i, ok := itf()
+			if !ok {
+				return
+			}
+			if i > it.Position() {
+				it.Forward(i - it.Position())
+			}
+			pointer := it.Next()
+			if pointer == defaultPointer {
+				return
+			}
+
+			if !yield((*T)(pointer)) {
+				return
+			}
+		}
+	}
+}
+
+// AllIteratorFilterPointers returns iterator iterating over items which are returned by the
+// filtering function.
+func AllIteratorFilterPointers[T any](
+	v *View,
+	filterFactory eclipse.IteratorFactoryFunc,
+) func() (*T, bool) {
+	it := createIterator[T](v, memdb.IDIndexID, nil)
+	itf := filterFactory(it.Position())
+
+	if itf == nil {
+		return func() (*T, bool) {
+			pointer := it.Next()
+			if pointer == defaultPointer {
+				return nil, false
+			}
+			return (*T)(pointer), true
+		}
+	}
+
+	return func() (*T, bool) {
+		i, ok := itf()
+		if !ok {
+			return nil, false
+		}
+		if i > it.Position() {
+			it.Forward(i - it.Position())
+		}
+
+		pointer := it.Next()
+		if pointer == defaultPointer {
+			return nil, false
+		}
+
+		return (*T)(pointer), true
+	}
+}
+
 // IterateFilterPointers iterates over index, but only over items which are returned by the filtering function.
 func IterateFilterPointers[T any](
 	v *View,
