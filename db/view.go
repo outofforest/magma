@@ -110,9 +110,10 @@ func IteratorPointers[T any](v *View, index indices.Index[T], args ...any) func(
 func AllFilterPointers[T any](
 	v *View,
 	filterFactory eclipse.IteratorFactoryFunc,
+	shift uint64,
 ) iter.Seq[*T] {
 	it := createIterator[T](v, memdb.IDIndexID, nil)
-	itf := filterFactory(0)
+	itf := filterFactory(shift, 0)
 
 	if itf == nil {
 		return func(yield func(e *T) bool) {
@@ -150,9 +151,10 @@ func AllFilterPointers[T any](
 func AllIteratorFilterPointers[T any](
 	v *View,
 	filterFactory eclipse.IteratorFactoryFunc,
+	shift uint64,
 ) func() (*T, bool) {
 	it := createIterator[T](v, memdb.IDIndexID, nil)
-	itf := filterFactory(0)
+	itf := filterFactory(shift, 0)
 
 	if itf == nil {
 		return func() (*T, bool) {
@@ -186,11 +188,12 @@ func AllIteratorFilterPointers[T any](
 func IterateFilterPointers[T any](
 	v *View,
 	filterFactory eclipse.IteratorFactoryFunc,
+	shift uint64,
 	index indices.Index[T],
 	args ...any,
 ) iter.Seq[*T] {
 	it := createIterator[T](v, index.ID(), args)
-	itf := filterFactory(it.Position())
+	itf := filterFactory(shift, it.Position())
 
 	if itf == nil {
 		return func(yield func(e *T) bool) {
@@ -228,11 +231,12 @@ func IterateFilterPointers[T any](
 func IteratorFilterPointers[T any](
 	v *View,
 	filterFactory eclipse.IteratorFactoryFunc,
+	shift uint64,
 	index indices.Index[T],
 	args ...any,
 ) func() (*T, bool) {
 	it := createIterator[T](v, index.ID(), args)
-	itf := filterFactory(it.Position())
+	itf := filterFactory(shift, it.Position())
 
 	if itf == nil {
 		return func() (*T, bool) {
