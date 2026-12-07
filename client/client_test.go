@@ -2015,7 +2015,7 @@ func TestAllFilterPointers(t *testing.T) {
 	}))
 
 	var fi uint64
-	filter := func(offset uint64) eclipse.IteratorFunc {
+	filter := func(shift, offset uint64) eclipse.IteratorFunc {
 		requireT.Zero(offset)
 
 		return func() (uint64, bool) {
@@ -2030,7 +2030,7 @@ func TestAllFilterPointers(t *testing.T) {
 
 	v := c.View()
 	iteratedAccs := make([]*entities.Account, 0, len(accs))
-	for a := range db.AllFilterPointers[entities.Account](v, filter) {
+	for a := range db.AllFilterPointers[entities.Account](v, filter, 0) {
 		iteratedAccs = append(iteratedAccs, a)
 	}
 
@@ -2079,7 +2079,7 @@ func TestAllIteratorFilterPointers(t *testing.T) {
 	}))
 
 	var fi uint64
-	filter := func(offset uint64) eclipse.IteratorFunc {
+	filter := func(shift, offset uint64) eclipse.IteratorFunc {
 		requireT.Zero(offset)
 
 		return func() (uint64, bool) {
@@ -2093,7 +2093,7 @@ func TestAllIteratorFilterPointers(t *testing.T) {
 	}
 
 	v := c.View()
-	it := db.AllIteratorFilterPointers[entities.Account](v, filter)
+	it := db.AllIteratorFilterPointers[entities.Account](v, filter, 0)
 
 	a, exists := it()
 	requireT.True(exists)
@@ -2153,7 +2153,7 @@ func TestIteratorFilterPointers(t *testing.T) {
 	}))
 
 	var fi uint64
-	filter := func(offset uint64) eclipse.IteratorFunc {
+	filter := func(shift, offset uint64) eclipse.IteratorFunc {
 		requireT.Zero(offset)
 
 		return func() (uint64, bool) {
@@ -2167,7 +2167,7 @@ func TestIteratorFilterPointers(t *testing.T) {
 	}
 
 	v := c.View()
-	it := db.IteratorFilterPointers[entities.Account](v, filter, indexLastName)
+	it := db.IteratorFilterPointers[entities.Account](v, filter, 0, indexLastName)
 
 	a, exists := it()
 	requireT.True(exists)
@@ -2227,7 +2227,7 @@ func TestIteratorFilterPointersWithOffset(t *testing.T) {
 	}))
 
 	var fi uint64
-	filter := func(offset uint64) eclipse.IteratorFunc {
+	filter := func(shift, offset uint64) eclipse.IteratorFunc {
 		requireT.EqualValues(1, offset)
 		fi = offset
 		return func() (uint64, bool) {
@@ -2241,7 +2241,7 @@ func TestIteratorFilterPointersWithOffset(t *testing.T) {
 	}
 
 	v := c.View()
-	it := db.IteratorFilterPointers[entities.Account](v, filter, indexLastName, memdb.From, "Last2")
+	it := db.IteratorFilterPointers[entities.Account](v, filter, 0, indexLastName, memdb.From, "Last2")
 
 	a, exists := it()
 	requireT.True(exists)
@@ -2301,7 +2301,7 @@ func TestIterateFilterPointers(t *testing.T) {
 	}))
 
 	var fi uint64
-	filter := func(offset uint64) eclipse.IteratorFunc {
+	filter := func(shift, offset uint64) eclipse.IteratorFunc {
 		requireT.Zero(offset)
 
 		return func() (uint64, bool) {
@@ -2316,7 +2316,7 @@ func TestIterateFilterPointers(t *testing.T) {
 
 	v := c.View()
 	iteratedAccs := make([]*entities.Account, 0, len(accs))
-	for a := range db.IterateFilterPointers[entities.Account](v, filter, indexLastName) {
+	for a := range db.IterateFilterPointers[entities.Account](v, filter, 0, indexLastName) {
 		iteratedAccs = append(iteratedAccs, a)
 	}
 
@@ -2368,7 +2368,7 @@ func TestIterateFilterPointersWithOffset(t *testing.T) {
 	}))
 
 	var fi uint64
-	filter := func(offset uint64) eclipse.IteratorFunc {
+	filter := func(shift, offset uint64) eclipse.IteratorFunc {
 		requireT.EqualValues(1, offset)
 		fi = offset
 		return func() (uint64, bool) {
@@ -2383,7 +2383,7 @@ func TestIterateFilterPointersWithOffset(t *testing.T) {
 
 	v := c.View()
 	iteratedAccs := make([]*entities.Account, 0, len(accs))
-	for a := range db.IterateFilterPointers[entities.Account](v, filter, indexLastName, memdb.From, "Last2") {
+	for a := range db.IterateFilterPointers[entities.Account](v, filter, 0, indexLastName, memdb.From, "Last2") {
 		iteratedAccs = append(iteratedAccs, a)
 	}
 
