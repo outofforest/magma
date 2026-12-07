@@ -112,7 +112,7 @@ func AllFilterPointers[T any](
 	filterFactory eclipse.IteratorFactoryFunc,
 ) iter.Seq[*T] {
 	it := createIterator[T](v, memdb.IDIndexID, nil)
-	itf := filterFactory(it.Position())
+	itf := filterFactory(0)
 
 	if itf == nil {
 		return func(yield func(e *T) bool) {
@@ -152,7 +152,7 @@ func AllIteratorFilterPointers[T any](
 	filterFactory eclipse.IteratorFactoryFunc,
 ) func() (*T, bool) {
 	it := createIterator[T](v, memdb.IDIndexID, nil)
-	itf := filterFactory(it.Position())
+	itf := filterFactory(0)
 
 	if itf == nil {
 		return func() (*T, bool) {
