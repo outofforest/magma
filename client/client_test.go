@@ -2014,17 +2014,15 @@ func TestAllFilterPointers(t *testing.T) {
 		return nil
 	}))
 
-	var fi uint64
-	filter := func(shift, offset uint64) eclipse.IteratorFunc {
-		requireT.Zero(offset)
-
-		return func() (uint64, bool) {
-			i := fi
-			if i >= uint64(len(accs)) {
-				return 0, false
+	filter := func(startChunkIndex uint64) eclipse.LabelSource {
+		requireT.Zero(startChunkIndex)
+		var i uint64
+		return func(r *eclipse.Chunk) bool {
+			if i > 0 {
+				return false
 			}
-			fi += 2
-			return i, true
+			*r = eclipse.Chunk{0b0101}
+			return true
 		}
 	}
 
@@ -2078,17 +2076,15 @@ func TestAllIteratorFilterPointers(t *testing.T) {
 		return nil
 	}))
 
-	var fi uint64
-	filter := func(shift, offset uint64) eclipse.IteratorFunc {
-		requireT.Zero(offset)
-
-		return func() (uint64, bool) {
-			i := fi
-			if i >= uint64(len(accs)) {
-				return 0, false
+	filter := func(startChunkIndex uint64) eclipse.LabelSource {
+		requireT.Zero(startChunkIndex)
+		var i uint64
+		return func(r *eclipse.Chunk) bool {
+			if i > 0 {
+				return false
 			}
-			fi += 2
-			return i, true
+			*r = eclipse.Chunk{0b0101}
+			return true
 		}
 	}
 
@@ -2152,17 +2148,15 @@ func TestIteratorFilterPointers(t *testing.T) {
 		return nil
 	}))
 
-	var fi uint64
-	filter := func(shift, offset uint64) eclipse.IteratorFunc {
-		requireT.Zero(offset)
-
-		return func() (uint64, bool) {
-			i := fi
-			if i >= uint64(len(accs)) {
-				return 0, false
+	filter := func(startChunkIndex uint64) eclipse.LabelSource {
+		requireT.Zero(startChunkIndex)
+		var i uint64
+		return func(r *eclipse.Chunk) bool {
+			if i > 0 {
+				return false
 			}
-			fi += 2
-			return i, true
+			*r = eclipse.Chunk{0b0101}
+			return true
 		}
 	}
 
@@ -2226,17 +2220,15 @@ func TestIteratorFilterPointersWithOffset(t *testing.T) {
 		return nil
 	}))
 
-	var fi uint64
-	filter := func(shift, offset uint64) eclipse.IteratorFunc {
-		requireT.EqualValues(1, offset)
-		fi = offset
-		return func() (uint64, bool) {
-			i := fi
-			if i >= uint64(len(accs)) {
-				return 0, false
+	filter := func(startChunkIndex uint64) eclipse.LabelSource {
+		requireT.Zero(startChunkIndex)
+		var i uint64
+		return func(r *eclipse.Chunk) bool {
+			if i > 0 {
+				return false
 			}
-			fi += 2
-			return i, true
+			*r = eclipse.Chunk{0b1010}
+			return true
 		}
 	}
 
@@ -2300,17 +2292,15 @@ func TestIterateFilterPointers(t *testing.T) {
 		return nil
 	}))
 
-	var fi uint64
-	filter := func(shift, offset uint64) eclipse.IteratorFunc {
-		requireT.Zero(offset)
-
-		return func() (uint64, bool) {
-			i := fi
-			if i >= uint64(len(accs)) {
-				return 0, false
+	filter := func(startChunkIndex uint64) eclipse.LabelSource {
+		requireT.Zero(startChunkIndex)
+		var i uint64
+		return func(r *eclipse.Chunk) bool {
+			if i > 0 {
+				return false
 			}
-			fi += 2
-			return i, true
+			*r = eclipse.Chunk{0b0101}
+			return true
 		}
 	}
 
@@ -2367,17 +2357,15 @@ func TestIterateFilterPointersWithOffset(t *testing.T) {
 		return nil
 	}))
 
-	var fi uint64
-	filter := func(shift, offset uint64) eclipse.IteratorFunc {
-		requireT.EqualValues(1, offset)
-		fi = offset
-		return func() (uint64, bool) {
-			i := fi
-			if i >= uint64(len(accs)) {
-				return 0, false
+	filter := func(startChunkIndex uint64) eclipse.LabelSource {
+		requireT.Zero(startChunkIndex)
+		var i uint64
+		return func(r *eclipse.Chunk) bool {
+			if i > 0 {
+				return false
 			}
-			fi += 2
-			return i, true
+			*r = eclipse.Chunk{0b1010}
+			return true
 		}
 	}
 
