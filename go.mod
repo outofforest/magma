@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/cespare/xxhash v1.1.0
-	github.com/outofforest/eclipse v0.7.0
+	github.com/outofforest/eclipse v0.7.1
 	github.com/outofforest/iradix v1.12.0
 	github.com/outofforest/logger v0.7.1
 	github.com/outofforest/memdb v1.24.1
