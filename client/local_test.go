@@ -79,19 +79,19 @@ func TestLocalClient(t *testing.T) {
 	}))
 
 	v := c.View()
-	eDB1, exists := db.Get[entity1](v, e1.ID)
+	eDB1, exists := v.Get[entity1](e1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e1, eDB1)
 
-	eDB1, exists = db.Get[entity1](v, e2.ID)
+	eDB1, exists = v.Get[entity1](e2.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e2, eDB1)
 
-	eDB2, exists := db.Get[entity2](v, e3.ID)
+	eDB2, exists := v.Get[entity2](e3.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e3, eDB2)
 
-	eDB2, exists = db.Get[entity2](v, e4.ID)
+	eDB2, exists = v.Get[entity2](e4.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e4, eDB2)
 }
@@ -183,7 +183,7 @@ func TestLocalClientTriggerViewUpdateIsLocal(t *testing.T) {
 			e.Value = "str2"
 			v.Set(e)
 
-			e2, exists := db.Get[entity1](v, e.ID)
+			e2, exists := v.Get[entity1](e.ID).Value()
 			requireT.True(exists)
 			requireT.Equal(e, e2)
 
@@ -196,7 +196,7 @@ func TestLocalClientTriggerViewUpdateIsLocal(t *testing.T) {
 		return tx.Set(e1)
 	}))
 
-	e2, exists := db.Get[entity1](c.View(), e1.ID)
+	e2, exists := c.View().Get[entity1](e1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e1, e2)
 }
@@ -259,13 +259,13 @@ func TestLocalClientIndexes(t *testing.T) {
 
 	v := c.View()
 	e1s := []entity1{}
-	for e := range db.Iterate[entity1](v, index1) {
+	for e := range v.Iterate[entity1](db.WithIndex(index1)).Values() {
 		e1s = append(e1s, e)
 	}
 	requireT.Equal([]entity1{e1, e2}, e1s)
 
 	e2s := []entity2{}
-	for e := range db.Iterate[entity2](v, index2) {
+	for e := range v.Iterate[entity2](db.WithIndex(index2)).Values() {
 		e2s = append(e2s, e)
 	}
 	requireT.Equal([]entity2{e3, e4}, e2s)
@@ -343,11 +343,11 @@ func TestLocalClientTwoTransactions(t *testing.T) {
 	}))
 
 	v := c.View()
-	eDB1, exists := db.Get[entity1](v, e1.ID)
+	eDB1, exists := v.Get[entity1](e1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e1, eDB1)
 
-	eDB1, exists = db.Get[entity1](v, e2.ID)
+	eDB1, exists = v.Get[entity1](e2.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e2, eDB1)
 
@@ -356,11 +356,11 @@ func TestLocalClientTwoTransactions(t *testing.T) {
 	}))
 
 	v = c.View()
-	eDB1, exists = db.Get[entity1](v, e1.ID)
+	eDB1, exists = v.Get[entity1](e1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e12, eDB1)
 
-	eDB1, exists = db.Get[entity1](v, e2.ID)
+	eDB1, exists = v.Get[entity1](e2.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e2, eDB1)
 }
@@ -392,11 +392,11 @@ func TestLocalClientTransactionAbort(t *testing.T) {
 	}))
 
 	v := c.View()
-	eDB1, exists := db.Get[entity1](v, e1.ID)
+	eDB1, exists := v.Get[entity1](e1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e1, eDB1)
 
-	eDB1, exists = db.Get[entity1](v, e2.ID)
+	eDB1, exists = v.Get[entity1](e2.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e2, eDB1)
 
@@ -406,11 +406,11 @@ func TestLocalClientTransactionAbort(t *testing.T) {
 	}))
 
 	v = c.View()
-	eDB1, exists = db.Get[entity1](v, e1.ID)
+	eDB1, exists = v.Get[entity1](e1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e1, eDB1)
 
-	eDB1, exists = db.Get[entity1](v, e2.ID)
+	eDB1, exists = v.Get[entity1](e2.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(e2, eDB1)
 }

@@ -135,7 +135,7 @@ func TestSinglePeer(t *testing.T) {
 	}))
 
 	v := c.View()
-	account, exists := db.Get[entities.Account](v, accountID)
+	account, exists := v.Get[entities.Account](accountID).Value()
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -170,7 +170,7 @@ func Test3Peers3Clients(t *testing.T) {
 
 			accounts := map[entities.AccountID]entities.Account{}
 			for _, id := range ids {
-				acc, exists := db.Get[entities.Account](v, id)
+				acc, exists := v.Get[entities.Account](id).Value()
 				if !exists {
 					return nil
 				}
@@ -350,11 +350,11 @@ func TestPassivePeers(t *testing.T) {
 	for _, acc := range accs {
 		acc.Revision = 1
 
-		acc2, exists := db.Get[entities.Account](v1, acc.ID)
+		acc2, exists := v1.Get[entities.Account](acc.ID).Value()
 		requireT.True(exists)
 		requireT.Equal(acc, acc2)
 
-		acc2, exists = db.Get[entities.Account](v2, acc.ID)
+		acc2, exists = v2.Get[entities.Account](acc.ID).Value()
 		requireT.True(exists)
 		requireT.Equal(acc, acc2)
 	}
@@ -451,7 +451,7 @@ func TestSyncWhileRunning(t *testing.T) {
 	clstr.StartClients(c3)
 
 	v := c3.View()
-	acc, exists := db.Get[entities.Account](v, accID)
+	acc, exists := v.Get[entities.Account](accID).Value()
 	requireT.True(exists)
 	acc.Revision = 0
 	requireT.Equal(accs[2], acc)
@@ -476,7 +476,7 @@ func TestSyncWhileRunning(t *testing.T) {
 	requireT.NoError(err)
 
 	v = c2.View()
-	acc, exists = db.Get[entities.Account](v, accID)
+	acc, exists = v.Get[entities.Account](accID).Value()
 	requireT.True(exists)
 	acc.Revision = 0
 	requireT.Equal(accs[5], acc)
@@ -545,7 +545,7 @@ func TestSyncAfterRestart(t *testing.T) {
 	accCh2 := make(chan entities.Account, 1)
 	triggerFunc := func(accCh chan<- entities.Account) client.TriggerFunc {
 		return func(ctx context.Context, v *db.View, _ map[reflect.Type]struct{}) error {
-			a, exists := db.Get[entities.Account](v, accID)
+			a, exists := v.Get[entities.Account](accID).Value()
 			if exists {
 				select {
 				case accCh <- a:
@@ -730,7 +730,7 @@ func TestPartitions(t *testing.T) {
 		v := c.View()
 		for j, accs := range accs {
 			for _, acc := range accs {
-				acc2, exists := db.Get[entities.Account](v, acc.ID)
+				acc2, exists := v.Get[entities.Account](acc.ID).Value()
 				if i == j {
 					requireT.True(exists)
 					acc2.Revision = 0
@@ -837,7 +837,7 @@ func TestOutdatedTx(t *testing.T) {
 	}), db.ErrTxOutdatedTx)
 
 	v := c1.View()
-	acc, exists := db.Get[entities.Account](v, accountID1)
+	acc, exists := v.Get[entities.Account](accountID1).Value()
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID1,
@@ -846,11 +846,11 @@ func TestOutdatedTx(t *testing.T) {
 		LastName:  "LastName2",
 	}, acc)
 
-	_, exists = db.Get[entities.Account](v, accountID2)
+	_, exists = v.Get[entities.Account](accountID2).Value()
 	requireT.False(exists)
 
 	v = c2.View()
-	acc, exists = db.Get[entities.Account](v, accountID1)
+	acc, exists = v.Get[entities.Account](accountID1).Value()
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID1,
@@ -859,7 +859,7 @@ func TestOutdatedTx(t *testing.T) {
 		LastName:  "LastName2",
 	}, acc)
 
-	_, exists = db.Get[entities.Account](v, accountID2)
+	_, exists = v.Get[entities.Account](accountID2).Value()
 	requireT.False(exists)
 }
 
@@ -946,11 +946,11 @@ func TestContinueClientSyncAfterPeerIsRestored(t *testing.T) {
 
 	v := c.View()
 
-	acc, exists := db.Get[entities.Account](v, acc1.ID)
+	acc, exists := v.Get[entities.Account](acc1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(acc1, acc)
 
-	acc, exists = db.Get[entities.Account](v, acc2.ID)
+	acc, exists = v.Get[entities.Account](acc2.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(acc2, acc)
 }
@@ -1031,15 +1031,15 @@ func TestSplitAndResync(t *testing.T) {
 	}))
 
 	v := c1.View()
-	_, exists := db.Get[entities.Account](v, acc1ID)
+	_, exists := v.Get[entities.Account](acc1ID).Value()
 	requireT.True(exists)
-	_, exists = db.Get[entities.Account](v, acc3ID)
+	_, exists = v.Get[entities.Account](acc3ID).Value()
 	requireT.True(exists)
-	_, exists = db.Get[entities.Account](v, acc4ID)
+	_, exists = v.Get[entities.Account](acc4ID).Value()
 	requireT.False(exists)
-	_, exists = db.Get[entities.Account](v, acc5ID)
+	_, exists = v.Get[entities.Account](acc5ID).Value()
 	requireT.True(exists)
-	_, exists = db.Get[entities.Account](v, acc6ID)
+	_, exists = v.Get[entities.Account](acc6ID).Value()
 	requireT.True(exists)
 }
 
@@ -1093,9 +1093,9 @@ func TestMaxUncommittedLogLimit(t *testing.T) {
 	clstr.StartClients(c2)
 
 	v := c2.View()
-	_, exists := db.Get[entities.Blob](v, blob1ID)
+	_, exists := v.Get[entities.Blob](blob1ID).Value()
 	requireT.True(exists)
-	_, exists = db.Get[entities.Blob](v, blob2ID)
+	_, exists = v.Get[entities.Blob](blob2ID).Value()
 	requireT.True(exists)
 }
 
@@ -1190,11 +1190,11 @@ func TestTriggerFuncUpdatesView(t *testing.T) {
 				return nil
 			}
 
-			a1, _ = db.Get[entities.Account](v, account1.ID)
+			a1, _ = v.Get[entities.Account](account1.ID).Value()
 
 			v.Set(account2)
 
-			a2, _ = db.Get[entities.Account](v, account1.ID)
+			a2, _ = v.Get[entities.Account](account1.ID).Value()
 
 			close(doneCh)
 			return nil
@@ -1214,7 +1214,7 @@ func TestTriggerFuncUpdatesView(t *testing.T) {
 	requireT.Equal(account1, a1)
 	requireT.Equal(account2, a2)
 
-	a, exists := db.Get[entities.Account](c.View(), account1.ID)
+	a, exists := c.View().Get[entities.Account](account1.ID).Value()
 	requireT.True(exists)
 	requireT.Equal(account1, a)
 }

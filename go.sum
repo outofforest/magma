@@ -12,8 +12,8 @@ github.com/outofforest/logger v0.7.1 h1:+V/QLZnSb0je82pUAoyCBr2C/C1a/5HP6P7b1wcM
 github.com/outofforest/logger v0.7.1/go.mod h1:qX1OaEeKG5dS/VYxB1sXDXK2GvbA43gp1ruvcvTZZjA=
 github.com/outofforest/mass v0.2.2 h1:7i4Pp5ek9SUpTBx3kfl3f/utATXc9WuPs4dtqTWO9mo=
 github.com/outofforest/mass v0.2.2/go.mod h1:x30yFBqaQnar+iQXeJubtPkSq4AYpjJHBtLqdwXxVp4=
-github.com/outofforest/memdb v1.24.1 h1:nrfvcYQsE0wpMHtVx6v+bBQ/+5wJQ1PB35sv0g9f5t4=
-github.com/outofforest/memdb v1.24.1/go.mod h1:Lnpo7CJePYsTdcjtZbnw9/mKbwHQY5BF4uWssGdvrXQ=
+github.com/outofforest/memdb v1.25.0 h1:bNpvzTFz3qn4hYWbdu950GTRGt6YLjjOD+l+GWDXwHY=
+github.com/outofforest/memdb v1.25.0/go.mod h1:Lnpo7CJePYsTdcjtZbnw9/mKbwHQY5BF4uWssGdvrXQ=
 github.com/outofforest/parallel v0.2.4 h1:78EuWBR+r1UARbQEfQqnII0HMDxhchWYllVAVpHkOV8=
 github.com/outofforest/parallel v0.2.4/go.mod h1:0oVB48ZyJq6VCneT5oqHUV+3ckhI4lWV1M0ZzabdlOQ=
 github.com/outofforest/proton v0.21.1 h1:zUlKXa02r/yQhYiOAVBGuvpKMmq0XqAKi9Bv866MN6o=
