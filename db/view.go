@@ -58,7 +58,7 @@ func (eri EntityRefIterate[E]) Values() iter.Seq[E] {
 
 	var itf eclipse.IteratorFunc
 	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, 0)
+		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
 	}
 
 	if itf == nil {
@@ -98,7 +98,7 @@ func (eri EntityRefIterate[E]) Pointers() iter.Seq[*E] {
 
 	var itf eclipse.IteratorFunc
 	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, 0)
+		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
 	}
 
 	if itf == nil {
@@ -144,7 +144,7 @@ func (eri EntityRefIterator[E]) Values() func() (E, bool) {
 
 	var itf eclipse.IteratorFunc
 	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, 0)
+		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
 	}
 
 	if itf == nil {
@@ -184,7 +184,7 @@ func (eri EntityRefIterator[E]) Pointers() func() (*E, bool) {
 
 	var itf eclipse.IteratorFunc
 	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, 0)
+		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
 	}
 
 	if itf == nil {
