@@ -1,6 +1,6 @@
 module github.com/outofforest/magma
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/cespare/xxhash v1.1.0

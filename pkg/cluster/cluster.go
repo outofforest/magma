@@ -103,6 +103,17 @@ type Config struct {
 	Partitions        []config.PartitionConfig
 }
 
+// Cluster runs peers and clients.
+type Cluster struct {
+	p2pCA  *resonance.CA
+	c2pCA  *resonance.CA
+	config Config
+	mesh   *mesh
+	peers  []*Peer
+
+	ch chan any
+}
+
 // New creates new cluster.
 func New(config Config) (*Cluster, error) {
 	p2pCA, err := resonance.NewCA(nil)
@@ -118,17 +129,6 @@ func New(config Config) (*Cluster, error) {
 		mesh:   mesh,
 		ch:     make(chan any),
 	}, nil
-}
-
-// Cluster runs peers and clients.
-type Cluster struct {
-	p2pCA  *resonance.CA
-	c2pCA  *resonance.CA
-	config Config
-	mesh   *mesh
-	peers  []*Peer
-
-	ch chan any
 }
 
 type startPeers struct {

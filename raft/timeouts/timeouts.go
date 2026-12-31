@@ -15,17 +15,6 @@ const (
 	electionBaseInterval = 5 * time.Second
 )
 
-// New creates new timeout manager.
-func New(partitionRole magmatypes.PartitionRole, roleCh <-chan types.Role, majorityCh <-chan bool) *Timeouts {
-	return &Timeouts{
-		partitionRole:   partitionRole,
-		roleCh:          roleCh,
-		majorityCh:      majorityCh,
-		tickerHeartbeat: newTicker(),
-		tickerElection:  newTicker(),
-	}
-}
-
 // Timeouts manages timeouts (election and heartbeat) defined by raft protocol.
 type Timeouts struct {
 	partitionRole magmatypes.PartitionRole
@@ -37,6 +26,17 @@ type Timeouts struct {
 
 	role            types.Role
 	majorityPresent bool
+}
+
+// New creates new timeout manager.
+func New(partitionRole magmatypes.PartitionRole, roleCh <-chan types.Role, majorityCh <-chan bool) *Timeouts {
+	return &Timeouts{
+		partitionRole:   partitionRole,
+		roleCh:          roleCh,
+		majorityCh:      majorityCh,
+		tickerHeartbeat: newTicker(),
+		tickerElection:  newTicker(),
+	}
 }
 
 // Run runs the timeout manager.

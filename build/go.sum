@@ -10,8 +10,8 @@ github.com/outofforest/parallel v0.2.4 h1:78EuWBR+r1UARbQEfQqnII0HMDxhchWYllVAVp
 github.com/outofforest/parallel v0.2.4/go.mod h1:0oVB48ZyJq6VCneT5oqHUV+3ckhI4lWV1M0ZzabdlOQ=
 github.com/outofforest/run v0.9.0 h1:aK+pWZR+68a+A8iXAQRJmMmwIdFS+bQuP2ekZaUdaE0=
 github.com/outofforest/run v0.9.0/go.mod h1:cZHx6VJdOWrUBlUdzL6irupbJt1u3RrxI33ZriF+uzc=
-github.com/outofforest/tools v1.7.2 h1:7KPWvj3jp2FiMd5CC70IQoFOaQB/gxYtVOqsWyu2BA0=
-github.com/outofforest/tools v1.7.2/go.mod h1:C29a3I+AJjWwaA6iVxnXYrLGzcXdFiic8RpOHhnR7Ao=
+github.com/outofforest/tools v1.8.0 h1:vwsJMi3jOLSaCSTxL0NGC1txf2cRJXPrbzrZOXH7AsE=
+github.com/outofforest/tools v1.8.0/go.mod h1:C29a3I+AJjWwaA6iVxnXYrLGzcXdFiic8RpOHhnR7Ao=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
 github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0=
 github.com/samber/lo v1.53.0 h1:t975lj2py4kJPQ6haz1QMgtId2gtmfktACxIXArw3HM=
