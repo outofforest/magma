@@ -54,6 +54,35 @@ type client struct {
 	LeaderCh chan peerTx2P
 }
 
+type partitionState struct {
+	partition.State
+
+	minority        int
+	validPeers      map[types.ServerID]struct{}
+	providerPeers   *repository.TailProvider
+	providerClients *repository.TailProvider
+
+	PeerP2PCh  chan peerP2P
+	PeerL2PCh  chan peerL2P
+	PeerTx2PCh chan peerTx2P
+	ClientCh   chan client
+}
+
+// Gossip is responsible for gossiping messages between peers and clients.
+type Gossip struct {
+	p2pCA                    *resonance.CA
+	c2pCA                    *resonance.CA
+	serverID                 types.ServerID
+	maxMessageSize           uint64
+	p2pListener, c2pListener net.Listener
+	partitions               map[types.PartitionID]partitionState
+
+	helloMarshaller hello.Marshaller
+	p2pMarshaller   p2p.Marshaller
+	l2pMarshaller   l2p.Marshaller
+	c2pMarshaller   c2p.Marshaller
+}
+
 // New returns gossiping function.
 func New(
 	p2pCA *resonance.CA,
@@ -99,35 +128,6 @@ func New(
 		l2pMarshaller:   l2p.NewMarshaller(),
 		c2pMarshaller:   c2p.NewMarshaller(),
 	}
-}
-
-type partitionState struct {
-	partition.State
-
-	minority        int
-	validPeers      map[types.ServerID]struct{}
-	providerPeers   *repository.TailProvider
-	providerClients *repository.TailProvider
-
-	PeerP2PCh  chan peerP2P
-	PeerL2PCh  chan peerL2P
-	PeerTx2PCh chan peerTx2P
-	ClientCh   chan client
-}
-
-// Gossip is responsible for gossiping messages between peers and clients.
-type Gossip struct {
-	p2pCA                    *resonance.CA
-	c2pCA                    *resonance.CA
-	serverID                 types.ServerID
-	maxMessageSize           uint64
-	p2pListener, c2pListener net.Listener
-	partitions               map[types.PartitionID]partitionState
-
-	helloMarshaller hello.Marshaller
-	p2pMarshaller   p2p.Marshaller
-	l2pMarshaller   l2p.Marshaller
-	c2pMarshaller   c2p.Marshaller
 }
 
 // Run runs the gossiper.

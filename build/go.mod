@@ -1,10 +1,10 @@
 module build
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/outofforest/build/v2 v2.8.1
-	github.com/outofforest/tools v1.7.2
+	github.com/outofforest/tools v1.8.0
 )
 
 require (
