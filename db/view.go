@@ -14,6 +14,19 @@ import (
 	"github.com/outofforest/memdb/indices"
 )
 
+// MissError returns error if entity does not exist.
+func MissError[E any](e E, exists bool) (E, error) {
+	if exists {
+		return e, nil
+	}
+
+	t := reflect.TypeFor[E]()
+	if t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	return e, errors.Errorf("entity of type %s not found", t)
+}
+
 // EntityRef encapsulates entity and exposes it as a value or pointer.
 type EntityRef[E any] struct {
 	e *E
