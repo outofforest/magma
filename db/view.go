@@ -27,194 +27,6 @@ func MissError[E any](e E, exists bool) (E, error) {
 	return e, errors.Errorf("entity of type %s not found", t)
 }
 
-// EntityRef encapsulates entity and exposes it as a value or pointer.
-type EntityRef[E any] struct {
-	e *E
-}
-
-// Value exposes entity by value.
-func (er EntityRef[E]) Value() (E, bool) {
-	if er.e == nil {
-		var e E
-		return e, false
-	}
-	return *er.e, true
-}
-
-// Pointer exposes entity by pointer.
-func (er EntityRef[E]) Pointer() (*E, bool) {
-	return er.e, er.e != nil
-}
-
-// EntityRefIterate iterates over entities.
-type EntityRefIterate[E any] struct {
-	v    *View
-	opts Options
-}
-
-// Values iterates over entity values.
-func (eri EntityRefIterate[E]) Values() iter.Seq[E] {
-	it := eri.v.createIterator[E](eri.opts)
-
-	var itf eclipse.IteratorFunc
-	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
-	}
-
-	if itf == nil {
-		return func(yield func(e E) bool) {
-			for pointer := it.Next(); pointer != defaultPointer; pointer = it.Next() {
-				if !yield(*(*E)(pointer)) {
-					return
-				}
-			}
-		}
-	}
-
-	return func(yield func(e E) bool) {
-		for {
-			i, ok := itf()
-			if !ok {
-				return
-			}
-			if i > it.Position() {
-				it.Forward(i - it.Position())
-			}
-			pointer := it.Next()
-			if pointer == defaultPointer {
-				return
-			}
-
-			if !yield(*(*E)(pointer)) {
-				return
-			}
-		}
-	}
-}
-
-// Pointers iterates over entity pointers.
-func (eri EntityRefIterate[E]) Pointers() iter.Seq[*E] {
-	it := eri.v.createIterator[E](eri.opts)
-
-	var itf eclipse.IteratorFunc
-	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
-	}
-
-	if itf == nil {
-		return func(yield func(e *E) bool) {
-			for pointer := it.Next(); pointer != defaultPointer; pointer = it.Next() {
-				if !yield((*E)(pointer)) {
-					return
-				}
-			}
-		}
-	}
-
-	return func(yield func(e *E) bool) {
-		for {
-			i, ok := itf()
-			if !ok {
-				return
-			}
-			if i > it.Position() {
-				it.Forward(i - it.Position())
-			}
-			pointer := it.Next()
-			if pointer == defaultPointer {
-				return
-			}
-
-			if !yield((*E)(pointer)) {
-				return
-			}
-		}
-	}
-}
-
-// EntityRefIterator iterates over entities.
-type EntityRefIterator[E any] struct {
-	v    *View
-	opts Options
-}
-
-// Values iterates over entity values.
-func (eri EntityRefIterator[E]) Values() func() (E, bool) {
-	it := eri.v.createIterator[E](eri.opts)
-
-	var itf eclipse.IteratorFunc
-	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
-	}
-
-	if itf == nil {
-		return func() (E, bool) {
-			pointer := it.Next()
-			if pointer == defaultPointer {
-				var e E
-				return e, false
-			}
-			return *(*E)(pointer), true
-		}
-	}
-
-	return func() (E, bool) {
-		i, ok := itf()
-		if !ok {
-			var e E
-			return e, false
-		}
-		if i > it.Position() {
-			it.Forward(i - it.Position())
-		}
-
-		pointer := it.Next()
-		if pointer == defaultPointer {
-			var e E
-			return e, false
-		}
-
-		return *(*E)(pointer), true
-	}
-}
-
-// Pointers iterates over entity pointers.
-func (eri EntityRefIterator[E]) Pointers() func() (*E, bool) {
-	it := eri.v.createIterator[E](eri.opts)
-
-	var itf eclipse.IteratorFunc
-	if eri.opts.filterFactory != nil {
-		itf = eclipse.Iterator(eri.opts.filterFactory)(eri.opts.filterShift, it.Position())
-	}
-
-	if itf == nil {
-		return func() (*E, bool) {
-			pointer := it.Next()
-			if pointer == defaultPointer {
-				return nil, false
-			}
-			return (*E)(pointer), true
-		}
-	}
-
-	return func() (*E, bool) {
-		i, ok := itf()
-		if !ok {
-			return nil, false
-		}
-		if i > it.Position() {
-			it.Forward(i - it.Position())
-		}
-
-		pointer := it.Next()
-		if pointer == defaultPointer {
-			return nil, false
-		}
-
-		return (*E)(pointer), true
-	}
-}
-
 // View represents non-persistent view of the DB.
 // It is possible to modify the entities inside view,
 // but those changes cannot be committed. They are always loca
@@ -238,12 +50,12 @@ func (v *View) Set(o any) {
 }
 
 // Get returns entity by ID.
-func (v *View) Get[E any, ID memdb.IDConstraint](id ID) EntityRef[E] {
+func (v *View) Get[E any, ID memdb.IDConstraint](id ID) (E, bool) {
 	return v.first[E](Options{indexID: memdb.IDIndexID, indexArgs: []any{id}})
 }
 
 // First returns pointer to the first object matching indexed values.
-func (v *View) First[E any](index indices.Index[E], args ...any) EntityRef[E] {
+func (v *View) First[E any](index memdb.Index, args ...any) (E, bool) {
 	return v.first[E](Options{indexID: index.ID(), indexArgs: args})
 }
 
@@ -275,19 +87,160 @@ func WithFilter(filterFactory eclipse.LabelSourceFactory, shift uint64) OptionFu
 }
 
 // Iterate iterates over pointers to entities matching index in forward direction.
-func (v *View) Iterate[E any](optFuncs ...OptionFunc) EntityRefIterate[E] {
-	return EntityRefIterate[E]{v: v, opts: buildOptions(optFuncs)}
+func (v *View) Iterate[E any](optFuncs ...OptionFunc) iter.Seq[E] {
+	opts := buildOptions(optFuncs)
+
+	it, kind := v.createIterator[E](opts)
+	var itf eclipse.IteratorFunc
+	if opts.filterFactory != nil {
+		itf = eclipse.Iterator(opts.filterFactory)(opts.filterShift, it.Position())
+	}
+
+	if itf == nil {
+		if kind == reflect.Pointer {
+			return func(yield func(e E) bool) {
+				for pointer := it.Next(); pointer != defaultPointer; pointer = it.Next() {
+					if !yield(*(*E)(unsafe.Pointer(&pointer))) {
+						return
+					}
+				}
+			}
+		}
+		return func(yield func(e E) bool) {
+			for pointer := it.Next(); pointer != defaultPointer; pointer = it.Next() {
+				if !yield(*(*E)(pointer)) {
+					return
+				}
+			}
+		}
+	}
+
+	if kind == reflect.Pointer {
+		return func(yield func(e E) bool) {
+			for {
+				i, ok := itf()
+				if !ok {
+					return
+				}
+				if i > it.Position() {
+					it.Forward(i - it.Position())
+				}
+				pointer := it.Next()
+				if pointer == defaultPointer {
+					return
+				}
+				if !yield(*(*E)(unsafe.Pointer(&pointer))) {
+					return
+				}
+			}
+		}
+	}
+
+	return func(yield func(e E) bool) {
+		for {
+			i, ok := itf()
+			if !ok {
+				return
+			}
+			if i > it.Position() {
+				it.Forward(i - it.Position())
+			}
+			pointer := it.Next()
+			if pointer == defaultPointer {
+				return
+			}
+			if !yield(*(*E)(pointer)) {
+				return
+			}
+		}
+	}
 }
 
 // Iterator returns iterator iterating over pointers to entities matching index in forward direction.
-func (v *View) Iterator[E any](optFuncs ...OptionFunc) EntityRefIterator[E] {
-	return EntityRefIterator[E]{v: v, opts: buildOptions(optFuncs)}
+func (v *View) Iterator[E any](optFuncs ...OptionFunc) func() (E, bool) {
+	opts := buildOptions(optFuncs)
+
+	it, kind := v.createIterator[E](opts)
+
+	var itf eclipse.IteratorFunc
+	if opts.filterFactory != nil {
+		itf = eclipse.Iterator(opts.filterFactory)(opts.filterShift, it.Position())
+	}
+
+	if itf == nil {
+		if kind == reflect.Pointer {
+			return func() (E, bool) {
+				pointer := it.Next()
+				if pointer == defaultPointer {
+					var e E
+					return e, false
+				}
+
+				return *(*E)(unsafe.Pointer(&pointer)), true
+			}
+		}
+
+		return func() (E, bool) {
+			pointer := it.Next()
+			if pointer == defaultPointer {
+				var e E
+				return e, false
+			}
+
+			return *(*E)(pointer), true
+		}
+	}
+
+	if kind == reflect.Pointer {
+		return func() (E, bool) {
+			i, ok := itf()
+			if !ok {
+				var e E
+				return e, false
+			}
+			if i > it.Position() {
+				it.Forward(i - it.Position())
+			}
+
+			pointer := it.Next()
+			if pointer == defaultPointer {
+				var e E
+				return e, false
+			}
+
+			return *(*E)(unsafe.Pointer(&pointer)), true
+		}
+	}
+
+	return func() (E, bool) {
+		i, ok := itf()
+		if !ok {
+			var e E
+			return e, false
+		}
+		if i > it.Position() {
+			it.Forward(i - it.Position())
+		}
+
+		pointer := it.Next()
+		if pointer == defaultPointer {
+			var e E
+			return e, false
+		}
+
+		return *(*E)(pointer), true
+	}
 }
 
 var defaultPointer unsafe.Pointer
 
-func (v *View) first[E any](opts Options) EntityRef[E] {
+func (v *View) first[E any](opts Options) (E, bool) {
 	t := reflect.TypeFor[E]()
+	kind := t.Kind()
+	if kind == reflect.Pointer {
+		t = t.Elem()
+	}
+
 	typeDef, exists := v.byType[t]
 	if !exists {
 		panic(errors.Errorf("type %s not defined", t))
@@ -299,13 +252,22 @@ func (v *View) first[E any](opts Options) EntityRef[E] {
 	}
 
 	if pointer == defaultPointer {
-		return EntityRef[E]{}
+		var e E
+		return e, false
 	}
-	return EntityRef[E]{e: (*E)(pointer)}
+
+	if kind == reflect.Pointer {
+		return *(*E)(unsafe.Pointer(&pointer)), true
+	}
+	return *(*E)(pointer), true
 }
 
-func (v *View) createIterator[E any](opts Options) *iradix.Iterator[unsafe.Pointer] {
+func (v *View) createIterator[E any](opts Options) (*iradix.Iterator[unsafe.Pointer], reflect.Kind) {
 	t := reflect.TypeFor[E]()
+	kind := t.Kind()
+	if kind == reflect.Pointer {
+		t = t.Elem()
+	}
 	typeDef, exists := v.byType[t]
 	if !exists {
 		panic(errors.Errorf("type %s not defined", t))
@@ -316,7 +278,7 @@ func (v *View) createIterator[E any](opts Options) *iradix.Iterator[unsafe.Point
 		panic(errors.WithStack(err))
 	}
 
-	return it
+	return it, kind
 }
 
 func buildOptions(optFuncs []OptionFunc) Options {

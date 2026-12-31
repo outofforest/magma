@@ -50,7 +50,7 @@ func TestSeparateUpgrades(t *testing.T) {
 			{
 				Marshaller: m2,
 				UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-					for a := range view.Iterate[entities.Account]().Values() {
+					for a := range view.Iterate[entities.Account]() {
 						set(entities2.Account{
 							ID:        entities2.AccountID(a.ID),
 							FirstName: a.FirstName,
@@ -65,7 +65,7 @@ func TestSeparateUpgrades(t *testing.T) {
 			{
 				Marshaller: m2,
 				UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-					for a := range view.Iterate[entities2.Account]().Values() {
+					for a := range view.Iterate[entities2.Account]() {
 						a.LastName += ".2"
 						set(a)
 					}
@@ -85,7 +85,7 @@ func TestSeparateUpgrades(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		acc, exists := tx.View().Get[entities.Account](acc1.ID)
 		if !exists {
 			return errors.New("account does not exist")
 		}
@@ -173,7 +173,7 @@ func TestCombinedUpgrades(t *testing.T) {
 			{
 				Marshaller: m2,
 				UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-					for a := range view.Iterate[entities.Account]().Values() {
+					for a := range view.Iterate[entities.Account]() {
 						set(entities2.Account{
 							ID:        entities2.AccountID(a.ID),
 							FirstName: a.FirstName,
@@ -188,7 +188,7 @@ func TestCombinedUpgrades(t *testing.T) {
 			{
 				Marshaller: m2,
 				UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-					for a := range view.Iterate[entities2.Account]().Values() {
+					for a := range view.Iterate[entities2.Account]() {
 						a.LastName += ".2"
 						set(a)
 					}
@@ -208,7 +208,7 @@ func TestCombinedUpgrades(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		acc, exists := tx.View().Get[entities.Account](acc1.ID)
 		if !exists {
 			return errors.New("account does not exist")
 		}
@@ -265,7 +265,7 @@ func TestUpgradeContainingEmptyEntity(t *testing.T) {
 			{
 				Marshaller: m2,
 				UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-					for e := range view.Iterate[entities.Empty]().Values() {
+					for e := range view.Iterate[entities.Empty]() {
 						set(entities2.Empty{
 							ID: e.ID,
 						})
@@ -293,7 +293,7 @@ func TestUpgradeContainingEmptyEntity(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		e, exists := tx.View().Get[entities.Empty](e1.ID).Value()
+		e, exists := tx.View().Get[entities.Empty](e1.ID)
 		if !exists {
 			return errors.New("entity does not exist")
 		}

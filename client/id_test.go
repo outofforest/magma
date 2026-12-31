@@ -62,30 +62,30 @@ func TestIDIndex(t *testing.T) {
 	}
 
 	v := c.View()
-	acc, exists := v.Get[entities.Account](id0).Value()
+	acc, exists := v.Get[entities.Account](id0)
 	requireT.True(exists)
 	requireT.Equal(accs[0], acc)
 
-	accP, exists := v.Get[entities.Account](id0).Pointer()
+	accP, exists := v.Get[*entities.Account](id0)
 	requireT.True(exists)
 	requireT.Equal(accs[0], *accP)
 
-	acc, exists = v.Get[entities.Account](id1).Value()
+	acc, exists = v.Get[entities.Account](id1)
 	requireT.True(exists)
 	requireT.Equal(accs[1], acc)
 
-	accP, exists = v.Get[entities.Account](id1).Pointer()
+	accP, exists = v.Get[*entities.Account](id1)
 	requireT.True(exists)
 	requireT.Equal(accs[1], *accP)
 
-	_, exists = v.Get[entities.Account](entities.AccountID{0x09}).Value()
+	_, exists = v.Get[entities.Account](entities.AccountID{0x09})
 	requireT.False(exists)
 
-	_, exists = v.Get[entities.Account](entities.AccountID{0x09}).Pointer()
+	_, exists = v.Get[*entities.Account](entities.AccountID{0x09})
 	requireT.False(exists)
 
 	i := 0
-	for acc := range v.Iterate[entities.Account]().Values() {
+	for acc := range v.Iterate[entities.Account]() {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], acc)
@@ -98,7 +98,7 @@ func TestIDIndex(t *testing.T) {
 	}
 
 	i = 0
-	for accP := range v.Iterate[entities.Account]().Pointers() {
+	for accP := range v.Iterate[*entities.Account]() {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], *accP)
@@ -110,7 +110,7 @@ func TestIDIndex(t *testing.T) {
 		i++
 	}
 
-	it := v.Iterator[entities.Account]().Values()
+	it := v.Iterator[entities.Account]()
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[1], acc)
@@ -120,7 +120,7 @@ func TestIDIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	itP := v.Iterator[entities.Account]().Pointers()
+	itP := v.Iterator[*entities.Account]()
 	accP, ok = itP()
 	requireT.True(ok)
 	requireT.Equal(accs[1], *accP)

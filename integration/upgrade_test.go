@@ -48,7 +48,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName2"
@@ -57,7 +57,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName2"
@@ -76,7 +76,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	clstr.StopClients(c2)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName3"
@@ -85,7 +85,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName3"
@@ -103,7 +103,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.FirstName += ".1"
 					set(a)
 				}
@@ -122,7 +122,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	clstr.StartClients(c)
 
 	v := c.View()
-	account, exists := v.Get[entities.Account](accountID).Value()
+	account, exists := v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -132,7 +132,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	}, account)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName4"
@@ -148,7 +148,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	clusterConfig.Partitions[0].Upgrades = append(clusterConfig.Partitions[0].Upgrades, db.Upgrade{
 		Marshaller: m,
 		UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-			for a := range view.Iterate[entities.Account]().Values() {
+			for a := range view.Iterate[entities.Account]() {
 				a.LastName += ".2"
 				set(a)
 			}
@@ -166,7 +166,7 @@ func TestSeparateUpgradesSinglePeer(t *testing.T) {
 	clstr.StartClients(c)
 
 	v = c.View()
-	account, exists = v.Get[entities.Account](accountID).Value()
+	account, exists = v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -209,7 +209,7 @@ func TestCombinedUpgradesSinglePeer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName2"
@@ -218,7 +218,7 @@ func TestCombinedUpgradesSinglePeer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName2"
@@ -237,7 +237,7 @@ func TestCombinedUpgradesSinglePeer(t *testing.T) {
 	clstr.StopClients(c2)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName3"
@@ -246,7 +246,7 @@ func TestCombinedUpgradesSinglePeer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName3"
@@ -264,7 +264,7 @@ func TestCombinedUpgradesSinglePeer(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.FirstName += ".1"
 					set(a)
 				}
@@ -274,7 +274,7 @@ func TestCombinedUpgradesSinglePeer(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.LastName += ".2"
 					set(a)
 				}
@@ -293,7 +293,7 @@ func TestCombinedUpgradesSinglePeer(t *testing.T) {
 	clstr.StartClients(c)
 
 	v := c.View()
-	account, exists := v.Get[entities.Account](accountID).Value()
+	account, exists := v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -339,7 +339,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName2"
@@ -348,7 +348,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName2"
@@ -367,7 +367,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	clstr.StopClients(c2)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName3"
@@ -376,7 +376,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName3"
@@ -394,7 +394,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.FirstName += ".1"
 					set(a)
 				}
@@ -416,7 +416,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	clstr.StartClients(c)
 
 	v := c.View()
-	account, exists := v.Get[entities.Account](accountID).Value()
+	account, exists := v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -426,7 +426,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	}, account)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName4"
@@ -442,7 +442,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	clusterConfig.Partitions[0].Upgrades = append(clusterConfig.Partitions[0].Upgrades, db.Upgrade{
 		Marshaller: m,
 		UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-			for a := range view.Iterate[entities.Account]().Values() {
+			for a := range view.Iterate[entities.Account]() {
 				a.LastName += ".2"
 				set(a)
 			}
@@ -463,7 +463,7 @@ func TestSeparateUpgrades3Peer(t *testing.T) {
 	clstr.StartClients(c)
 
 	v = c.View()
-	account, exists = v.Get[entities.Account](accountID).Value()
+	account, exists = v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -509,7 +509,7 @@ func TestCombinedUpgrades3Peers(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName2"
@@ -518,7 +518,7 @@ func TestCombinedUpgrades3Peers(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName2"
@@ -537,7 +537,7 @@ func TestCombinedUpgrades3Peers(t *testing.T) {
 	clstr.StopClients(c2)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName3"
@@ -546,7 +546,7 @@ func TestCombinedUpgrades3Peers(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName3"
@@ -564,7 +564,7 @@ func TestCombinedUpgrades3Peers(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.FirstName += ".1"
 					set(a)
 				}
@@ -574,7 +574,7 @@ func TestCombinedUpgrades3Peers(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.LastName += ".2"
 					set(a)
 				}
@@ -596,7 +596,7 @@ func TestCombinedUpgrades3Peers(t *testing.T) {
 	clstr.StartClients(c)
 
 	v := c.View()
-	account, exists := v.Get[entities.Account](accountID).Value()
+	account, exists := v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -642,7 +642,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName2"
@@ -651,7 +651,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName2"
@@ -670,7 +670,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	clstr.StopClients(c2)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.FirstName = "FirstName3"
@@ -679,7 +679,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	}))
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName3"
@@ -697,7 +697,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.FirstName += ".1"
 					set(a)
 				}
@@ -719,7 +719,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	clstr.StartClients(c)
 
 	v := c.View()
-	account, exists := v.Get[entities.Account](accountID).Value()
+	account, exists := v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -729,7 +729,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	}, account)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName4"
@@ -745,7 +745,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	clusterConfig.Partitions[0].Upgrades = append(clusterConfig.Partitions[0].Upgrades, db.Upgrade{
 		Marshaller: m,
 		UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-			for a := range view.Iterate[entities.Account]().Values() {
+			for a := range view.Iterate[entities.Account]() {
 				a.LastName += ".2"
 				set(a)
 			}
@@ -766,7 +766,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	clstr.StartClients(c)
 
 	v = c.View()
-	account, exists = v.Get[entities.Account](accountID).Value()
+	account, exists = v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -781,7 +781,7 @@ func TestColdPeerUpgrade(t *testing.T) {
 	clstr.StartClients(c)
 
 	v = c.View()
-	account, exists = v.Get[entities.Account](accountID).Value()
+	account, exists = v.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal(entities.Account{
 		ID:        accountID,
@@ -848,7 +848,7 @@ func TestUpgradeComplex(t *testing.T) {
 			LastName:  "LastName2",
 		}))
 
-		for acc := range v.Iterate[entities.Account]().Values() {
+		for acc := range v.Iterate[entities.Account]() {
 			acc.LastName += ".2"
 			requireT.NoError(tx.Set(acc))
 		}
@@ -893,13 +893,13 @@ func TestUpgradeComplex(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					if a.ID == accountID1 {
 						a.FirstName += ".1"
 					}
 					set(a)
 				}
-				for b := range view.Iterate[entities.Blob]().Values() {
+				for b := range view.Iterate[entities.Blob]() {
 					b.Data = slices.Clone(b.Data)
 					b.Data = append(b.Data, b.Data[0]+1)
 					set(b)
@@ -921,7 +921,7 @@ func TestUpgradeComplex(t *testing.T) {
 	clstr.StartClients(c)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID2).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID2)
 		requireT.True(exists)
 
 		acc.LastName += ".2"
@@ -947,7 +947,7 @@ func TestUpgradeComplex(t *testing.T) {
 	clusterConfig.Partitions[0].Upgrades = append(clusterConfig.Partitions[0].Upgrades, db.Upgrade{
 		Marshaller: m2,
 		UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-			for a := range view.Iterate[entities.Account]().Values() {
+			for a := range view.Iterate[entities.Account]() {
 				set(entities2.Account{
 					ID:        entities2.AccountID(a.ID),
 					Name:      a.FirstName + " " + a.LastName,
@@ -955,7 +955,7 @@ func TestUpgradeComplex(t *testing.T) {
 					LastName:  a.LastName + ".3",
 				})
 			}
-			for b := range view.Iterate[entities.Blob]().Values() {
+			for b := range view.Iterate[entities.Blob]() {
 				data := slices.Clone(b.Data)
 				data[0]++
 				set(entities2.Blob{
@@ -963,7 +963,7 @@ func TestUpgradeComplex(t *testing.T) {
 					Data: data,
 				})
 			}
-			for e := range view.Iterate[entities.Empty]().Values() {
+			for e := range view.Iterate[entities.Empty]() {
 				set(entities2.Empty{
 					ID: e.ID,
 				})
@@ -984,7 +984,7 @@ func TestUpgradeComplex(t *testing.T) {
 	clstr.StartClients(c)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		blob, exists := tx.View().Get[entities2.Blob](blobID1).Value()
+		blob, exists := tx.View().Get[entities2.Blob](blobID1)
 		requireT.True(exists)
 
 		blob.Data = blob.Data[1:]
@@ -995,7 +995,7 @@ func TestUpgradeComplex(t *testing.T) {
 
 	v := c.View()
 
-	acc, exists := v.Get[entities2.Account](accountID1).Value()
+	acc, exists := v.Get[entities2.Account](accountID1)
 	requireT.True(exists)
 	requireT.Equal(entities2.Account{
 		ID:        entities2.AccountID(accountID1),
@@ -1005,7 +1005,7 @@ func TestUpgradeComplex(t *testing.T) {
 		LastName:  "LastName1.2.3",
 	}, acc)
 
-	acc, exists = v.Get[entities2.Account](accountID2).Value()
+	acc, exists = v.Get[entities2.Account](accountID2)
 	requireT.True(exists)
 	requireT.Equal(entities2.Account{
 		ID:        entities2.AccountID(accountID2),
@@ -1015,7 +1015,7 @@ func TestUpgradeComplex(t *testing.T) {
 		LastName:  "LastName2.2.3",
 	}, acc)
 
-	acc, exists = v.Get[entities2.Account](accountID3).Value()
+	acc, exists = v.Get[entities2.Account](accountID3)
 	requireT.True(exists)
 	requireT.Equal(entities2.Account{
 		ID:        entities2.AccountID(accountID3),
@@ -1025,7 +1025,7 @@ func TestUpgradeComplex(t *testing.T) {
 		LastName:  "LastName3.3",
 	}, acc)
 
-	blob, exists := v.Get[entities2.Blob](blobID1).Value()
+	blob, exists := v.Get[entities2.Blob](blobID1)
 	requireT.True(exists)
 	requireT.Equal(entities2.Blob{
 		ID:       blobID1,
@@ -1033,7 +1033,7 @@ func TestUpgradeComplex(t *testing.T) {
 		Data:     []byte{0x01, 0x02},
 	}, blob)
 
-	blob, exists = v.Get[entities2.Blob](blobID2).Value()
+	blob, exists = v.Get[entities2.Blob](blobID2)
 	requireT.True(exists)
 	requireT.Equal(entities2.Blob{
 		ID:       blobID2,
@@ -1041,7 +1041,7 @@ func TestUpgradeComplex(t *testing.T) {
 		Data:     []byte{0x03, 0x02, 0x03},
 	}, blob)
 
-	blob, exists = v.Get[entities2.Blob](blobID3).Value()
+	blob, exists = v.Get[entities2.Blob](blobID3)
 	requireT.True(exists)
 	requireT.Equal(entities2.Blob{
 		ID:       blobID3,
@@ -1049,13 +1049,13 @@ func TestUpgradeComplex(t *testing.T) {
 		Data:     []byte{0x04, 0x03},
 	}, blob)
 
-	empty, exists := v.Get[entities2.Empty](emptyID1).Value()
+	empty, exists := v.Get[entities2.Empty](emptyID1)
 	requireT.True(exists)
 	requireT.Equal(entities2.Empty{
 		ID: emptyID1,
 	}, empty)
 
-	empty, exists = v.Get[entities2.Empty](emptyID2).Value()
+	empty, exists = v.Get[entities2.Empty](emptyID2)
 	requireT.True(exists)
 	requireT.Equal(entities2.Empty{
 		ID: emptyID2,
@@ -1109,7 +1109,7 @@ func TestUpgradeEmptyDatabase(t *testing.T) {
 	acc.Revision++
 
 	v := c.View()
-	account, exists := v.Get[entities2.Account](acc.ID).Value()
+	account, exists := v.Get[entities2.Account](acc.ID)
 	requireT.True(exists)
 	requireT.Equal(acc, account)
 }
@@ -1158,7 +1158,7 @@ func TestUpgradeSyncClients(t *testing.T) {
 		{
 			Marshaller: m,
 			UpgradeFunc: func(view *db.View, set db.UpgradeSetFunc) error {
-				for a := range view.Iterate[entities.Account]().Values() {
+				for a := range view.Iterate[entities.Account]() {
 					a.FirstName += ".1"
 					set(a)
 				}
@@ -1181,7 +1181,7 @@ func TestUpgradeSyncClients(t *testing.T) {
 	clstr.StartClients(c1)
 
 	requireT.NoError(c1.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName4"
@@ -1193,7 +1193,7 @@ func TestUpgradeSyncClients(t *testing.T) {
 	clstr.StartClients(c2)
 
 	requireT.NoError(c2.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](accountID).Value()
+		acc, exists := tx.View().Get[entities.Account](accountID)
 		requireT.True(exists)
 
 		acc.LastName = "LastName5"
@@ -1205,7 +1205,7 @@ func TestUpgradeSyncClients(t *testing.T) {
 	clstr.StartClients(c3)
 
 	v3 := c3.View()
-	acc, exists := v3.Get[entities.Account](accountID).Value()
+	acc, exists := v3.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal("LastName5", acc.LastName)
 
@@ -1219,7 +1219,7 @@ func TestUpgradeSyncClients(t *testing.T) {
 	}))
 
 	v1 := c1.View()
-	acc, exists = v1.Get[entities.Account](accountID).Value()
+	acc, exists = v1.Get[entities.Account](accountID)
 	requireT.True(exists)
 	requireT.Equal("LastName5", acc.LastName)
 }

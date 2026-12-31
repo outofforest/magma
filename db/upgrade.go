@@ -23,7 +23,7 @@ type Upgrade struct {
 
 // CopyAll copies all entities of type T to next version.
 func CopyAll[T any](view *View, set UpgradeSetFunc) error {
-	for e := range view.Iterate[T]().Values() {
+	for e := range view.Iterate[T]() {
 		set(e)
 	}
 	return nil
