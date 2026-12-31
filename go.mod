@@ -7,7 +7,7 @@ require (
 	github.com/outofforest/eclipse v0.8.0
 	github.com/outofforest/iradix v1.12.0
 	github.com/outofforest/logger v0.7.1
-	github.com/outofforest/memdb v1.24.1
+	github.com/outofforest/memdb v1.25.0
 	github.com/outofforest/parallel v0.2.4
 	github.com/outofforest/proton v0.21.1
 	github.com/outofforest/qa v0.3.1
