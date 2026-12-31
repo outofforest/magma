@@ -43,16 +43,16 @@ func TestEntityCreation(t *testing.T) {
 	}
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		_, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		_, exists := tx.View().Get[entities.Account](acc1.ID)
 		requireT.False(exists)
 
 		requireT.NoError(tx.Set(acc1))
 
-		acc, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		acc, exists := tx.View().Get[entities.Account](acc1.ID)
 		requireT.True(exists)
 		requireT.Equal(acc1, acc)
 
-		accP, exists := tx.View().Get[entities.Account](acc1.ID).Pointer()
+		accP, exists := tx.View().Get[*entities.Account](acc1.ID)
 		requireT.True(exists)
 		requireT.Equal(acc1, *accP)
 
@@ -62,13 +62,13 @@ func TestEntityCreation(t *testing.T) {
 	acc1.Revision = 1
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		acc, exists := tx.View().Get[entities.Account](acc1.ID)
 		requireT.True(exists)
 		requireT.Equal(acc1, acc)
 
 		requireT.NoError(tx.Set(acc2))
 
-		acc, exists = tx.View().Get[entities.Account](acc2.ID).Value()
+		acc, exists = tx.View().Get[entities.Account](acc2.ID)
 		requireT.True(exists)
 		requireT.Equal(acc2, acc)
 
@@ -78,11 +78,11 @@ func TestEntityCreation(t *testing.T) {
 	acc2.Revision = 1
 	v := c.View()
 
-	acc, exists := v.Get[entities.Account](acc1.ID).Value()
+	acc, exists := v.Get[entities.Account](acc1.ID)
 	requireT.True(exists)
 	requireT.Equal(acc, acc1)
 
-	acc, exists = v.Get[entities.Account](acc2.ID).Value()
+	acc, exists = v.Get[entities.Account](acc2.ID)
 	requireT.True(exists)
 	requireT.Equal(acc, acc2)
 }
@@ -117,25 +117,25 @@ func TestEntityUpdate(t *testing.T) {
 	acc2.Revision = 1
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		acc, exists := tx.View().Get[entities.Account](acc1.ID)
 		requireT.True(exists)
 		requireT.Equal(acc1, acc)
 
 		acc.FirstName = "AAA"
 		requireT.NoError(tx.Set(acc))
 
-		accc, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		accc, exists := tx.View().Get[entities.Account](acc1.ID)
 		requireT.True(exists)
 		requireT.Equal(accc, acc)
 
-		acc, exists = tx.View().Get[entities.Account](acc2.ID).Value()
+		acc, exists = tx.View().Get[entities.Account](acc2.ID)
 		requireT.True(exists)
 		requireT.Equal(acc2, acc)
 
 		acc.FirstName = "BBB"
 		requireT.NoError(tx.Set(acc))
 
-		accc, exists = tx.View().Get[entities.Account](acc2.ID).Value()
+		accc, exists = tx.View().Get[entities.Account](acc2.ID)
 		requireT.True(exists)
 		requireT.Equal(accc, acc)
 
@@ -148,11 +148,11 @@ func TestEntityUpdate(t *testing.T) {
 	acc2.FirstName = "BBB"
 	v := c.View()
 
-	acc, exists := v.Get[entities.Account](acc1.ID).Value()
+	acc, exists := v.Get[entities.Account](acc1.ID)
 	requireT.True(exists)
 	requireT.Equal(acc1, acc)
 
-	acc, exists = v.Get[entities.Account](acc2.ID).Value()
+	acc, exists = v.Get[entities.Account](acc2.ID)
 	requireT.True(exists)
 	requireT.Equal(acc2, acc)
 }
@@ -213,23 +213,23 @@ func TestFieldIndexString(t *testing.T) {
 	}
 
 	v := c.View()
-	acc, exists := v.First[entities.Account](indexLastName).Value()
+	acc, exists := v.First[entities.Account](indexLastName)
 	requireT.True(exists)
 	requireT.Equal(accs[1], acc)
 
-	accP, exists := v.First[entities.Account](indexLastName).Pointer()
+	accP, exists := v.First[*entities.Account](indexLastName)
 	requireT.True(exists)
 	requireT.Equal(accs[1], *accP)
 
-	acc, exists = v.First[entities.Account](indexLastName, "Last2").Value()
+	acc, exists = v.First[entities.Account](indexLastName, "Last2")
 	requireT.True(exists)
 	requireT.Equal(accs[0], acc)
 
-	_, exists = v.First[entities.Account](indexLastName, "La").Value()
+	_, exists = v.First[entities.Account](indexLastName, "La")
 	requireT.False(exists)
 
 	i := 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName)).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName)) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], acc)
@@ -245,7 +245,7 @@ func TestFieldIndexString(t *testing.T) {
 	requireT.Equal(3, i)
 
 	i = 0
-	for accP := range v.Iterate[entities.Account](db.WithIndex(indexLastName)).Pointers() {
+	for accP := range v.Iterate[*entities.Account](db.WithIndex(indexLastName)) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], *accP)
@@ -261,7 +261,7 @@ func TestFieldIndexString(t *testing.T) {
 	requireT.Equal(3, i)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Last1")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Last1")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], acc)
@@ -272,11 +272,11 @@ func TestFieldIndexString(t *testing.T) {
 	}
 	requireT.Equal(1, i)
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Missing")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Missing")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	it := v.Iterator[entities.Account](db.WithIndex(indexLastName)).Values()
+	it := v.Iterator[entities.Account](db.WithIndex(indexLastName))
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[1], acc)
@@ -289,7 +289,7 @@ func TestFieldIndexString(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	itP := v.Iterator[entities.Account](db.WithIndex(indexLastName)).Pointers()
+	itP := v.Iterator[*entities.Account](db.WithIndex(indexLastName))
 	accP, ok = itP()
 	requireT.True(ok)
 	requireT.Equal(accs[1], *accP)
@@ -302,19 +302,19 @@ func TestFieldIndexString(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[0], acc)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Missing")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Missing"))
 	_, ok = it()
 	requireT.False(ok)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, memdb.From, "Last2")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, memdb.From, "Last2")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[0], acc)
@@ -327,11 +327,11 @@ func TestFieldIndexString(t *testing.T) {
 	}
 	requireT.Equal(2, i)
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, memdb.From, "Missing")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, memdb.From, "Missing")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, memdb.From)).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, memdb.From))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[1], acc)
@@ -344,7 +344,7 @@ func TestFieldIndexString(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, memdb.From, "Last2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, memdb.From, "Last2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[0], acc)
@@ -354,7 +354,7 @@ func TestFieldIndexString(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, memdb.From, "Missing")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, memdb.From, "Missing"))
 	_, ok = it()
 	requireT.False(ok)
 }
@@ -407,7 +407,7 @@ func TestFieldIndexPrefix(t *testing.T) {
 
 	v := c.View()
 
-	it := v.Iterator[entities.Account](db.WithIndex(indexLastName, "Las")).Values()
+	it := v.Iterator[entities.Account](db.WithIndex(indexLastName, "Las"))
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[1], acc)
@@ -423,7 +423,7 @@ func TestFieldIndexPrefix(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[0], acc)
@@ -469,19 +469,19 @@ func TestFieldIndexBool(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[1], e)
 
-	e, exists = v.First[entities.Fields](index, true).Value()
+	e, exists = v.First[entities.Fields](index, true)
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	e, exists = v.First[entities.Fields](index, false).Value()
+	e, exists = v.First[entities.Fields](index, false)
 	requireT.True(exists)
 	requireT.Equal(es[1], e)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -491,14 +491,14 @@ func TestFieldIndexBool(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, true)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, true))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[0], e)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -508,7 +508,7 @@ func TestFieldIndexBool(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, true)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, true))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[0], e)
@@ -579,22 +579,22 @@ func TestFieldIndexTime(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[6], e)
 
-	e, exists = v.First[entities.Fields](index, time4).Value()
+	e, exists = v.First[entities.Fields](index, time4)
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, time1).Value()
+	e, exists = v.First[entities.Fields](index, time1)
 	requireT.True(exists)
 	requireT.Equal(es[1], e)
 
-	_, exists = v.First[entities.Fields](index, time.Time{}).Value()
+	_, exists = v.First[entities.Fields](index, time.Time{})
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[6], e)
@@ -619,14 +619,14 @@ func TestFieldIndexTime(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, time3)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, time3))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[3], e)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[6], e)
@@ -651,7 +651,7 @@ func TestFieldIndexTime(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, time3)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, time3))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[3], e)
@@ -717,22 +717,22 @@ func TestFieldIndexInt8(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(-100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(-100))
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[4], e)
@@ -751,7 +751,7 @@ func TestFieldIndexInt8(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -808,22 +808,22 @@ func TestFieldIndexInt16(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(-100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(-100))
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[4], e)
@@ -842,7 +842,7 @@ func TestFieldIndexInt16(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -899,22 +899,22 @@ func TestFieldIndexInt32(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(-100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(-100))
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[4], e)
@@ -933,7 +933,7 @@ func TestFieldIndexInt32(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -990,22 +990,22 @@ func TestFieldIndexInt64(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(-100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(-100))
 	requireT.True(exists)
 	requireT.Equal(es[4], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[4], e)
@@ -1024,14 +1024,14 @@ func TestFieldIndexInt64(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[4], e)
@@ -1050,7 +1050,7 @@ func TestFieldIndexInt64(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -1102,18 +1102,18 @@ func TestFieldIndexUInt8(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[2], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[2], e)
@@ -1126,7 +1126,7 @@ func TestFieldIndexUInt8(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -1175,18 +1175,18 @@ func TestFieldIndexUInt16(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[2], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[2], e)
@@ -1199,7 +1199,7 @@ func TestFieldIndexUInt16(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -1248,18 +1248,18 @@ func TestFieldIndexUInt32(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[2], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[2], e)
@@ -1272,7 +1272,7 @@ func TestFieldIndexUInt32(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -1321,18 +1321,18 @@ func TestFieldIndexUInt64(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[2], e)
 
-	e, exists = v.First[entities.Fields](index, intType(100)).Value()
+	e, exists = v.First[entities.Fields](index, intType(100))
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, intType(1)).Value()
+	_, exists = v.First[entities.Fields](index, intType(1))
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[2], e)
@@ -1345,14 +1345,14 @@ func TestFieldIndexUInt64(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From)).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[2], e)
@@ -1365,7 +1365,7 @@ func TestFieldIndexUInt64(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, intType(10))).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, memdb.From, intType(10)))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -1415,18 +1415,18 @@ func TestFieldIndexID(t *testing.T) {
 	}
 
 	v := c.View()
-	e, exists := v.First[entities.Fields](index).Value()
+	e, exists := v.First[entities.Fields](index)
 	requireT.True(exists)
 	requireT.Equal(es[2], e)
 
-	e, exists = v.First[entities.Fields](index, entities.AccountID{0x02}).Value()
+	e, exists = v.First[entities.Fields](index, entities.AccountID{0x02})
 	requireT.True(exists)
 	requireT.Equal(es[0], e)
 
-	_, exists = v.First[entities.Fields](index, entities.AccountID{0x03}).Value()
+	_, exists = v.First[entities.Fields](index, entities.AccountID{0x03})
 	requireT.False(exists)
 
-	it := v.Iterator[entities.Fields](db.WithIndex(index)).Values()
+	it := v.Iterator[entities.Fields](db.WithIndex(index))
 	e, ok := it()
 	requireT.True(ok)
 	requireT.Equal(es[2], e)
@@ -1439,7 +1439,7 @@ func TestFieldIndexID(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Fields](db.WithIndex(index, entities.AccountID{0x00, 0x01})).Values()
+	it = v.Iterator[entities.Fields](db.WithIndex(index, entities.AccountID{0x00, 0x01}))
 	e, ok = it()
 	requireT.True(ok)
 	requireT.Equal(es[1], e)
@@ -1494,19 +1494,19 @@ func TestIfIndex(t *testing.T) {
 	}
 
 	v := c.View()
-	acc, exists := v.First[entities.Account](indexLastName).Value()
+	acc, exists := v.First[entities.Account](indexLastName)
 	requireT.True(exists)
 	requireT.Equal(accs[2], acc)
 
-	acc, exists = v.First[entities.Account](indexLastName, "Last2").Value()
+	acc, exists = v.First[entities.Account](indexLastName, "Last2")
 	requireT.True(exists)
 	requireT.Equal(accs[2], acc)
 
-	_, exists = v.First[entities.Account](indexLastName, "Missing").Value()
+	_, exists = v.First[entities.Account](indexLastName, "Missing")
 	requireT.False(exists)
 
 	i := 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName)).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName)) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[2], acc)
@@ -1520,7 +1520,7 @@ func TestIfIndex(t *testing.T) {
 	requireT.Equal(2, i)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Last3")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Last3")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[0], acc)
@@ -1531,11 +1531,11 @@ func TestIfIndex(t *testing.T) {
 	}
 	requireT.Equal(1, i)
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Missing")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Missing")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	it := v.Iterator[entities.Account](db.WithIndex(indexLastName)).Values()
+	it := v.Iterator[entities.Account](db.WithIndex(indexLastName))
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[2], acc)
@@ -1545,14 +1545,14 @@ func TestIfIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[2], acc)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Missing")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Missing"))
 	_, ok = it()
 	requireT.False(ok)
 }
@@ -1585,7 +1585,7 @@ func TestIfIndexWhenEntityIsExcludedAfterUpdate(t *testing.T) {
 	}))
 
 	v := c.View()
-	acc, exists := v.First[entities.Account](indexLastName).Value()
+	acc, exists := v.First[entities.Account](indexLastName)
 	requireT.True(exists)
 
 	requireT.NoError(c.NewTransactor().Tx(ctx, func(tx db.Tx) error {
@@ -1595,7 +1595,7 @@ func TestIfIndexWhenEntityIsExcludedAfterUpdate(t *testing.T) {
 	}))
 
 	v = c.View()
-	_, exists = v.First[entities.Account](indexLastName).Value()
+	_, exists = v.First[entities.Account](indexLastName)
 	requireT.False(exists)
 }
 
@@ -1654,34 +1654,34 @@ func TestMultiIndex(t *testing.T) {
 	}
 
 	v := c.View()
-	acc, exists := v.First[entities.Account](indexName).Value()
+	acc, exists := v.First[entities.Account](indexName)
 	requireT.True(exists)
 	requireT.Equal(accs[4], acc)
 
-	acc, exists = v.First[entities.Account](indexName, "Last2").Value()
+	acc, exists = v.First[entities.Account](indexName, "Last2")
 	requireT.True(exists)
 	requireT.Equal(accs[1], acc)
 
-	acc, exists = v.First[entities.Account](indexName, "Last").Value()
+	acc, exists = v.First[entities.Account](indexName, "Last")
 	requireT.True(exists)
 	requireT.Equal(accs[3], acc)
 
-	acc, exists = v.First[entities.Account](indexName, "La").Value()
+	acc, exists = v.First[entities.Account](indexName, "La")
 	requireT.True(exists)
 	requireT.Equal(accs[4], acc)
 
-	_, exists = v.First[entities.Account](indexName, "Las").Value()
+	_, exists = v.First[entities.Account](indexName, "Las")
 	requireT.False(exists)
 
-	acc, exists = v.First[entities.Account](indexName, "Last2", "First3").Value()
+	acc, exists = v.First[entities.Account](indexName, "Last2", "First3")
 	requireT.True(exists)
 	requireT.Equal(accs[0], acc)
 
-	_, exists = v.First[entities.Account](indexName, "Last2", "Fir").Value()
+	_, exists = v.First[entities.Account](indexName, "Last2", "Fir")
 	requireT.False(exists)
 
 	i := 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName)).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName)) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[4], acc)
@@ -1701,7 +1701,7 @@ func TestMultiIndex(t *testing.T) {
 	requireT.Equal(5, i)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], acc)
@@ -1715,7 +1715,7 @@ func TestMultiIndex(t *testing.T) {
 	requireT.Equal(2, i)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "First2")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "First2")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], acc)
@@ -1726,15 +1726,15 @@ func TestMultiIndex(t *testing.T) {
 	}
 	requireT.Equal(1, i)
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Las")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Las")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "Fir")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "Fir")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	it := v.Iterator[entities.Account](db.WithIndex(indexName)).Values()
+	it := v.Iterator[entities.Account](db.WithIndex(indexName))
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[4], acc)
@@ -1753,7 +1753,7 @@ func TestMultiIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[1], acc)
@@ -1763,14 +1763,14 @@ func TestMultiIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2", "First3")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2", "First3"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[0], acc)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Las")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Las"))
 	_, ok = it()
 	requireT.False(ok)
 }
@@ -1832,7 +1832,7 @@ func TestMultiIfIndex(t *testing.T) {
 
 	v := c.View()
 
-	it := v.Iterator[entities.Account](db.WithIndex(indexName)).Values()
+	it := v.Iterator[entities.Account](db.WithIndex(indexName))
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[2], acc)
@@ -1842,25 +1842,25 @@ func TestMultiIfIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "A1", "B1")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "A1", "B1"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[2], acc)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "A2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "A2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[3], acc)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "B1", "A1")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "B1", "A1"))
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "B1")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "B1"))
 	_, ok = it()
 	requireT.False(ok)
 }
@@ -1907,19 +1907,19 @@ func TestReverseIndex(t *testing.T) {
 	}
 
 	v := c.View()
-	acc, exists := v.First[entities.Account](indexLastName).Value()
+	acc, exists := v.First[entities.Account](indexLastName)
 	requireT.True(exists)
 	requireT.Equal(accs[0], acc)
 
-	acc, exists = v.First[entities.Account](indexLastName, "Last2").Value()
+	acc, exists = v.First[entities.Account](indexLastName, "Last2")
 	requireT.True(exists)
 	requireT.Equal(accs[1], acc)
 
-	_, exists = v.First[entities.Account](indexLastName, "Missing").Value()
+	_, exists = v.First[entities.Account](indexLastName, "Missing")
 	requireT.False(exists)
 
 	i := 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName)).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName)) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[0], acc)
@@ -1935,7 +1935,7 @@ func TestReverseIndex(t *testing.T) {
 	requireT.Equal(3, i)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Last3")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Last3")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[0], acc)
@@ -1946,11 +1946,11 @@ func TestReverseIndex(t *testing.T) {
 	}
 	requireT.Equal(1, i)
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Missing")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexLastName, "Missing")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	it := v.Iterator[entities.Account](db.WithIndex(indexLastName)).Values()
+	it := v.Iterator[entities.Account](db.WithIndex(indexLastName))
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[0], acc)
@@ -1963,14 +1963,14 @@ func TestReverseIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Last2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[1], acc)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Missing")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexLastName, "Missing"))
 	_, ok = it()
 	requireT.False(ok)
 }
@@ -2028,7 +2028,7 @@ func TestAllFilterPointers(t *testing.T) {
 
 	v := c.View()
 	iteratedAccs := make([]*entities.Account, 0, len(accs))
-	for a := range v.Iterate[entities.Account](db.WithFilter(filter, 0)).Pointers() {
+	for a := range v.Iterate[*entities.Account](db.WithFilter(filter, 0)) {
 		iteratedAccs = append(iteratedAccs, a)
 	}
 
@@ -2089,7 +2089,7 @@ func TestAllIteratorFilterPointers(t *testing.T) {
 	}
 
 	v := c.View()
-	it := v.Iterator[entities.Account](db.WithFilter(filter, 0)).Pointers()
+	it := v.Iterator[*entities.Account](db.WithFilter(filter, 0))
 
 	a, exists := it()
 	requireT.True(exists)
@@ -2161,7 +2161,7 @@ func TestIteratorFilterPointers(t *testing.T) {
 	}
 
 	v := c.View()
-	it := v.Iterator[entities.Account](db.WithFilter(filter, 0), db.WithIndex(indexLastName)).Pointers()
+	it := v.Iterator[*entities.Account](db.WithFilter(filter, 0), db.WithIndex(indexLastName))
 
 	a, exists := it()
 	requireT.True(exists)
@@ -2233,8 +2233,7 @@ func TestIteratorFilterPointersWithOffset(t *testing.T) {
 	}
 
 	v := c.View()
-	it := v.Iterator[entities.Account](db.WithFilter(filter, 0), db.WithIndex(indexLastName, memdb.From, "Last2")).
-		Pointers()
+	it := v.Iterator[*entities.Account](db.WithFilter(filter, 0), db.WithIndex(indexLastName, memdb.From, "Last2"))
 
 	a, exists := it()
 	requireT.True(exists)
@@ -2307,7 +2306,7 @@ func TestIterateFilterPointers(t *testing.T) {
 
 	v := c.View()
 	iteratedAccs := make([]*entities.Account, 0, len(accs))
-	for a := range v.Iterate[entities.Account](db.WithFilter(filter, 0), db.WithIndex(indexLastName)).Pointers() {
+	for a := range v.Iterate[*entities.Account](db.WithFilter(filter, 0), db.WithIndex(indexLastName)) {
 		iteratedAccs = append(iteratedAccs, a)
 	}
 
@@ -2372,8 +2371,8 @@ func TestIterateFilterPointersWithOffset(t *testing.T) {
 
 	v := c.View()
 	iteratedAccs := make([]*entities.Account, 0, len(accs))
-	for a := range v.Iterate[entities.Account](db.WithFilter(filter, 0),
-		db.WithIndex(indexLastName, memdb.From, "Last2")).Pointers() {
+	for a := range v.Iterate[*entities.Account](db.WithFilter(filter, 0),
+		db.WithIndex(indexLastName, memdb.From, "Last2")) {
 		iteratedAccs = append(iteratedAccs, a)
 	}
 
@@ -2435,34 +2434,34 @@ func TestFuncIndex(t *testing.T) {
 	}
 
 	v := c.View()
-	acc, exists := v.First[entities.Account](indexName).Value()
+	acc, exists := v.First[entities.Account](indexName)
 	requireT.True(exists)
 	requireT.Equal(accs[4], acc)
 
-	acc, exists = v.First[entities.Account](indexName, "Last2").Value()
+	acc, exists = v.First[entities.Account](indexName, "Last2")
 	requireT.True(exists)
 	requireT.Equal(accs[1], acc)
 
-	acc, exists = v.First[entities.Account](indexName, "Last").Value()
+	acc, exists = v.First[entities.Account](indexName, "Last")
 	requireT.True(exists)
 	requireT.Equal(accs[3], acc)
 
-	acc, exists = v.First[entities.Account](indexName, "La").Value()
+	acc, exists = v.First[entities.Account](indexName, "La")
 	requireT.True(exists)
 	requireT.Equal(accs[4], acc)
 
-	_, exists = v.First[entities.Account](indexName, "Las").Value()
+	_, exists = v.First[entities.Account](indexName, "Las")
 	requireT.False(exists)
 
-	acc, exists = v.First[entities.Account](indexName, "Last2", "First3").Value()
+	acc, exists = v.First[entities.Account](indexName, "Last2", "First3")
 	requireT.True(exists)
 	requireT.Equal(accs[0], acc)
 
-	_, exists = v.First[entities.Account](indexName, "Last2", "Fir").Value()
+	_, exists = v.First[entities.Account](indexName, "Last2", "Fir")
 	requireT.False(exists)
 
 	i := 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName)).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName)) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[4], acc)
@@ -2482,7 +2481,7 @@ func TestFuncIndex(t *testing.T) {
 	requireT.Equal(5, i)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], acc)
@@ -2496,7 +2495,7 @@ func TestFuncIndex(t *testing.T) {
 	requireT.Equal(2, i)
 
 	i = 0
-	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "First2")).Values() {
+	for acc := range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "First2")) {
 		switch i {
 		case 0:
 			requireT.Equal(accs[1], acc)
@@ -2507,15 +2506,15 @@ func TestFuncIndex(t *testing.T) {
 	}
 	requireT.Equal(1, i)
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Las")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Las")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "Fir")).Values() {
+	for range v.Iterate[entities.Account](db.WithIndex(indexName, "Last2", "Fir")) {
 		requireT.Fail("nothing should be returned")
 	}
 
-	it := v.Iterator[entities.Account](db.WithIndex(indexName)).Values()
+	it := v.Iterator[entities.Account](db.WithIndex(indexName))
 	acc, ok := it()
 	requireT.True(ok)
 	requireT.Equal(accs[4], acc)
@@ -2534,7 +2533,7 @@ func TestFuncIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[1], acc)
@@ -2544,14 +2543,14 @@ func TestFuncIndex(t *testing.T) {
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2", "First3")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Last2", "First3"))
 	acc, ok = it()
 	requireT.True(ok)
 	requireT.Equal(accs[0], acc)
 	_, ok = it()
 	requireT.False(ok)
 
-	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Las")).Values()
+	it = v.Iterator[entities.Account](db.WithIndex(indexName, "Las"))
 	_, ok = it()
 	requireT.False(ok)
 }
@@ -2584,7 +2583,7 @@ func TestOverrideSingleNonExistingEntity(t *testing.T) {
 	acc2.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc2, accAfter)
 }
@@ -2623,7 +2622,7 @@ func TestOverrideSingleExistingEntity(t *testing.T) {
 	acc3.Revision += 2
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc3, accAfter)
 }
@@ -2666,11 +2665,11 @@ func TestOverrideLastEntity(t *testing.T) {
 	acc1.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc3, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc1.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc1.ID)
 	requireT.True(exists)
 	requireT.Equal(acc1, accAfter)
 }
@@ -2713,11 +2712,11 @@ func TestOverrideFirstEntity(t *testing.T) {
 	acc1.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc3, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc1.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc1.ID)
 	requireT.True(exists)
 	requireT.Equal(acc1, accAfter)
 }
@@ -2767,15 +2766,15 @@ func TestOverrideMiddleEntity(t *testing.T) {
 	acc12.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc3, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc11.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc11.ID)
 	requireT.True(exists)
 	requireT.Equal(acc11, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc12.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc12.ID)
 	requireT.True(exists)
 	requireT.Equal(acc12, accAfter)
 }
@@ -2819,11 +2818,11 @@ func TestManyOverrides(t *testing.T) {
 	acc3.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc3, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc1.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc1.ID)
 	requireT.True(exists)
 	requireT.Equal(acc1, accAfter)
 }
@@ -2877,15 +2876,15 @@ func TestSetRevertToOriginalEntity(t *testing.T) {
 	acc2.Revision += 2
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc2, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc11.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc11.ID)
 	requireT.True(exists)
 	requireT.Equal(acc11, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc12.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc12.ID)
 	requireT.True(exists)
 	requireT.Equal(acc12, accAfter)
 }
@@ -2925,7 +2924,7 @@ func TestSetOverwriteTx(t *testing.T) {
 	acc2.Revision += 2
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc2, accAfter)
 }
@@ -2952,7 +2951,7 @@ func TestSetEmptyTx(t *testing.T) {
 		return nil
 	}))
 	requireT.NoError(tr.Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](acc.ID).Value()
+		acc, exists := tx.View().Get[entities.Account](acc.ID)
 		requireT.True(exists)
 		requireT.NoError(tx.Set(acc))
 		return nil
@@ -2961,7 +2960,7 @@ func TestSetEmptyTx(t *testing.T) {
 	acc.Revision += 2
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc, accAfter)
 }
@@ -3015,15 +3014,15 @@ func TestSoftSetRevertToOriginalEntity1(t *testing.T) {
 	acc2.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc2, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc11.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc11.ID)
 	requireT.True(exists)
 	requireT.Equal(acc11, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc12.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc12.ID)
 	requireT.True(exists)
 	requireT.Equal(acc12, accAfter)
 }
@@ -3063,7 +3062,7 @@ func TestSoftSetRevertToOriginalEntity2(t *testing.T) {
 	acc2.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc2, accAfter)
 }
@@ -3090,7 +3089,7 @@ func TestSoftSetEmptyTx(t *testing.T) {
 		return nil
 	}))
 	requireT.NoError(tr.Tx(ctx, func(tx db.Tx) error {
-		acc, exists := tx.View().Get[entities.Account](acc.ID).Value()
+		acc, exists := tx.View().Get[entities.Account](acc.ID)
 		requireT.True(exists)
 		requireT.NoError(tx.SoftSet(acc))
 		return nil
@@ -3099,7 +3098,7 @@ func TestSoftSetEmptyTx(t *testing.T) {
 	acc.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc, accAfter)
 }
@@ -3131,9 +3130,9 @@ func TestSoftSetAndSetMix(t *testing.T) {
 		return nil
 	}))
 	requireT.NoError(tr.Tx(ctx, func(tx db.Tx) error {
-		acc1, exists := tx.View().Get[entities.Account](acc1.ID).Value()
+		acc1, exists := tx.View().Get[entities.Account](acc1.ID)
 		requireT.True(exists)
-		acc2, exists := tx.View().Get[entities.Account](acc2.ID).Value()
+		acc2, exists := tx.View().Get[entities.Account](acc2.ID)
 		requireT.True(exists)
 
 		requireT.NoError(tx.Set(acc1))
@@ -3145,11 +3144,11 @@ func TestSoftSetAndSetMix(t *testing.T) {
 	acc2.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](acc1.ID).Value()
+	accAfter, exists := v.Get[entities.Account](acc1.ID)
 	requireT.True(exists)
 	requireT.Equal(acc1, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc2.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc2.ID)
 	requireT.True(exists)
 	requireT.Equal(acc2, accAfter)
 }
@@ -3191,17 +3190,17 @@ func TestTxSizeOutOfLimit(t *testing.T) {
 	requireT.NoError(tr.Tx(ctx, func(tx db.Tx) error {
 		requireT.ErrorIs(tx.Set(acc3), db.ErrTxTooBig)
 
-		accAfter, exists := tx.View().Get[entities.Account](accID).Value()
+		accAfter, exists := tx.View().Get[entities.Account](accID)
 		requireT.True(exists)
 		requireT.Equal(acc2, accAfter)
 
 		requireT.NoError(tx.Set(acc))
 
-		accAfter, exists = tx.View().Get[entities.Account](accID).Value()
+		accAfter, exists = tx.View().Get[entities.Account](accID)
 		requireT.True(exists)
 		requireT.Equal(acc2, accAfter)
 
-		accAfter, exists = tx.View().Get[entities.Account](acc.ID).Value()
+		accAfter, exists = tx.View().Get[entities.Account](acc.ID)
 		requireT.True(exists)
 		requireT.Equal(acc, accAfter)
 
@@ -3211,11 +3210,11 @@ func TestTxSizeOutOfLimit(t *testing.T) {
 	acc.Revision++
 
 	v := c.View()
-	accAfter, exists := v.Get[entities.Account](accID).Value()
+	accAfter, exists := v.Get[entities.Account](accID)
 	requireT.True(exists)
 	requireT.Equal(acc2, accAfter)
 
-	accAfter, exists = v.Get[entities.Account](acc.ID).Value()
+	accAfter, exists = v.Get[entities.Account](acc.ID)
 	requireT.True(exists)
 	requireT.Equal(acc, accAfter)
 }
@@ -3248,10 +3247,10 @@ func TestSetEntitiesOfDifferentTypeWithSameIDs(t *testing.T) {
 	e2.Revision++
 
 	v := c.View()
-	_, exists := v.Get[entities.Account](e1.ID).Value()
+	_, exists := v.Get[entities.Account](e1.ID)
 	requireT.True(exists)
 
-	_, exists = v.Get[entities.Fields](e2.ID).Value()
+	_, exists = v.Get[entities.Fields](e2.ID)
 	requireT.True(exists)
 }
 
@@ -3280,7 +3279,7 @@ func TestIgnoredField(t *testing.T) {
 	e.Ignored = 0
 
 	v := c.View()
-	e2, exists := v.Get[entities.Ignore](e.ID).Value()
+	e2, exists := v.Get[entities.Ignore](e.ID)
 	requireT.True(exists)
 	requireT.Equal(e, e2)
 }
@@ -3306,12 +3305,12 @@ func TestEmptyEntity(t *testing.T) {
 
 	e.Revision++
 	v := c.View()
-	e2, exists := v.Get[entities.Empty](e.ID).Value()
+	e2, exists := v.Get[entities.Empty](e.ID)
 	requireT.True(exists)
 	requireT.Equal(e, e2)
 
 	requireT.NoError(tr.Tx(ctx, func(tx db.Tx) error {
-		e, exists := tx.View().Get[entities.Empty](e.ID).Value()
+		e, exists := tx.View().Get[entities.Empty](e.ID)
 		requireT.True(exists)
 
 		requireT.NoError(tx.Set(e))
@@ -3320,7 +3319,7 @@ func TestEmptyEntity(t *testing.T) {
 
 	e.Revision++
 	v = c.View()
-	e2, exists = v.Get[entities.Empty](e.ID).Value()
+	e2, exists = v.Get[entities.Empty](e.ID)
 	requireT.True(exists)
 	requireT.Equal(e, e2)
 }

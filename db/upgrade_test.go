@@ -35,7 +35,7 @@ func TestUpgrade(t *testing.T) {
 	upgrade := Upgrade{
 		Marshaller: entities2.NewMarshaller(),
 		UpgradeFunc: func(view *View, set UpgradeSetFunc) error {
-			for a := range view.Iterate[entities.Account]().Values() {
+			for a := range view.Iterate[entities.Account]() {
 				set(entities2.Account{
 					ID:        entities2.AccountID(a.ID),
 					FirstName: a.FirstName,
@@ -49,7 +49,7 @@ func TestUpgrade(t *testing.T) {
 	view2, err := ExecuteUpgrade(view, upgrade)
 	requireT.NoError(err)
 
-	acc, exists := view2.Get[entities2.Account](entities2.AccountID(acc1.ID)).Value()
+	acc, exists := view2.Get[entities2.Account](entities2.AccountID(acc1.ID))
 	requireT.True(exists)
 	requireT.Equal(entities2.Account{
 		ID:        entities2.AccountID(acc1.ID),
@@ -58,7 +58,7 @@ func TestUpgrade(t *testing.T) {
 		Name:      acc1.FirstName + " " + acc1.LastName,
 	}, acc)
 
-	acc, exists = view2.Get[entities2.Account](entities2.AccountID(acc2.ID)).Value()
+	acc, exists = view2.Get[entities2.Account](entities2.AccountID(acc2.ID))
 	requireT.True(exists)
 	requireT.Equal(entities2.Account{
 		ID:        entities2.AccountID(acc2.ID),
@@ -148,7 +148,7 @@ func TestUpgradeIndeterminismIsDetected(t *testing.T) {
 	upgrade := Upgrade{
 		Marshaller: entities2.NewMarshaller(),
 		UpgradeFunc: func(view *View, set UpgradeSetFunc) error {
-			for f := range view.Iterate[entities.Fields]().Values() {
+			for f := range view.Iterate[entities.Fields]() {
 				f.Int32 = rand.Int32()
 				set(f)
 			}
